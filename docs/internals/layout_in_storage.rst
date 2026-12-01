@@ -69,7 +69,9 @@ Due to their unpredictable size, mappings and dynamically-sized array types cann
 "in between" the state variables preceding and following them.
 Instead, they are considered to occupy only 64 bytes with regards to the
 :ref:`rules above <storage-inplace-encoding>` and the elements they contain are stored starting at a different
-storage slot that is computed using a Keccak-256 hash.
+storage slot that is computed using a Keccak-512 hash. The hash is 64 bytes wide, as a storage slot is, and all
+of it is the slot: nothing is cut to 256 bits. ``keccak512`` below is that hash function, available as the
+:ref:`builtin of the same name <mathematical-and-cryptographic-functions>` and in inline assembly.
 
 Assume the storage location of the mapping or array ends up being a slot ``p``
 after applying :ref:`the storage layout rules <storage-inplace-encoding>`.
@@ -79,19 +81,23 @@ strings are an exception, see :ref:`below <bytes-and-string>`).
 For mappings, the slot stays empty, but it is still needed to ensure that even if there are
 two mappings next to each other, their content ends up at different storage locations.
 
-Array data is located starting at ``keccak256(p)`` and it is laid out in the same way as
-statically-sized array data would: One element after the other, potentially sharing
-storage slots if the elements are not longer than 16 bytes. Dynamic arrays of dynamic arrays apply this
+Array data is located starting at ``keccak512(p)``, where ``p`` is hashed as a 64-byte word, and it is laid out
+in the same way as statically-sized array data would: One element after the other, potentially sharing
+storage slots if the elements are not longer than 32 bytes. Dynamic arrays of dynamic arrays apply this
 rule recursively. The location of element ``x[i][j]``, where the type of ``x`` is ``uint24[][]``, is
 computed as follows (again, assuming ``x`` itself is stored at slot ``p``):
-The slot is ``keccak256(keccak256(p) + i) + floor(j / floor(256 / 24))`` and
-the element can be obtained from the slot data ``v`` using ``(v >> ((j % floor(256 / 24)) * 24)) & type(uint24).max``.
+The slot is ``keccak512(keccak512(p) + i) + floor(j / floor(512 / 24))`` and
+the element can be obtained from the slot data ``v`` using ``(v >> ((j % floor(512 / 24)) * 24)) & type(uint24).max``.
+Slot arithmetic is modulo ``2**512``.
 
-The value corresponding to a mapping key ``k`` is located at ``keccak256(h(k) . p)``
-where ``.`` is concatenation and ``h`` is a function that is applied to the key depending on its type:
+The value corresponding to a mapping key ``k`` is located at ``keccak512(h(k) . p)``
+where ``.`` is concatenation, ``p`` is a 64-byte word and ``h`` is a function that is applied to the key
+depending on its type:
 
 - for value types, ``h`` pads the value to 64 bytes in the same way as when storing the value in memory.
 - for strings and byte arrays, ``h(k)`` is just the unpadded data.
+
+The slot of a nested mapping is hashed in full again: no hash is shortened on the way.
 
 If the mapping value is a
 non-value type, the computed slot marks the start of the data. If the value is of struct type,
@@ -113,40 +119,36 @@ As an example, consider the following contract:
 
 Let us compute the storage location of ``data[4][9].c``.
 The position of the mapping itself is ``1`` (the variable ``x`` with 64 bytes precedes it).
-This means ``data[4]`` is stored at ``keccak256(uint256(4) . uint256(1))``. The type of ``data[4]`` is
+This means ``data[4]`` is stored at ``keccak512(uint512(4) . uint512(1))``. The type of ``data[4]`` is
 again a mapping and the data for ``data[4][9]`` starts at slot
-``keccak256(uint256(9) . keccak256(uint256(4) . uint256(1)))``.
-The slot offset of the member ``c`` inside the struct ``S`` is ``1`` because ``a`` and ``b`` are packed
-in a single slot. This means the slot for
-``data[4][9].c`` is ``keccak256(uint256(9) . keccak256(uint256(4) . uint256(1))) + 1``.
-The type of the value is ``uint256``, so it uses a single slot.
+``keccak512(uint512(9) . keccak512(uint512(4) . uint512(1)))``.
+The slot offset of the member ``c`` inside the struct ``S`` is ``0`` because ``a``, ``b`` and ``c`` are packed
+in a single 64-byte slot, ``c`` at byte offset ``4``. This means the slot for
+``data[4][9].c`` is ``keccak512(uint512(9) . keccak512(uint512(4) . uint512(1)))``.
+The type of the value is ``uint256``, so it uses 32 bytes of that slot.
 
 .. _storage-key-width:
 
-Storage Keys Are 256 Bits Wide
+Storage Keys Are 512 Bits Wide
 ------------------------------
 
-The QRVM word is 512 bits, but the chain keys storage by the low 256 bits of the slot:
-``sstore`` and ``sload`` with a slot at or above ``2**256`` read and write slot ``s mod 2**256``.
-Transient storage is keyed the same way by ``tstore`` and ``tload``.
-The layout above never produces such a slot by itself. The state variables of a contract stay
-below ``2**256`` slots, and every Keccak-256 position is a 256-bit number. A slot can only reach
-``2**256`` when an offset is added to a hashed position: an element of a dynamic array whose length
-does not fit below ``2**256`` (which only inline assembly can produce), an element or member of a
-static array or struct that spans a sizeable fraction of ``2**256`` slots, or a slot computed in
-inline assembly.
+The chain keys storage by all 512 bits of the slot: ``sstore`` and ``sload`` with two slots that
+differ in any bit, also above bit 255, read and write two entries. Transient storage is keyed the
+same way by ``tstore`` and ``tload``. A slot is therefore any 512-bit number, and the positions the
+layout above derives from Keccak-512 hashes are spread over all of them.
 
-The compiler therefore checks at run time that the slots it derives lie below ``2**256`` and
-reverts with ``Panic(0x32)`` otherwise: for an element access, ``push()`` and ``pop()`` on a dynamic
-array, for the ranges that ``delete``, a resize or an assignment clears or writes, and for static
-arrays and structs of at least ``2**128`` slots, including their members. Static arrays and structs
-below that size are not checked. One of their slots reaches ``2**256`` only if the hash that places
-them lands within their size of the end, which is as unlikely as a hash collision, and the check
-would cost gas on every access.
+The state variables of a contract themselves stay below ``2**256`` slots, a limit the compiler
+enforces at compile time. An offset added to a hashed position, for an element of a dynamic array
+or for a member of a struct in a mapping, wraps around modulo ``2**512``. As in other
+uses of hashing for storage, a wrap-around or two positions that meet are as unlikely as a hash
+collision, and the compiler does not check for either at run time.
 
-Storage that inline assembly places, by assigning the ``.slot`` of a storage pointer or by using
-``sstore`` and ``sload`` directly, is not checked. Keep such slots below ``2**256``; a slot at or
-above it aliases its low 256 bits on the chain.
+.. note::
+    A contract compiled for a chain that used the low 256 bits of the slot as the key derived these
+    positions with Keccak-256 and reverted with ``Panic(0x32)`` for a slot at or above ``2**256``.
+    The layout of mappings and dynamic arrays is not compatible between the two: the same source
+    reads and writes other slots. Tools that compute the slot of a mapping value or of an array
+    element off-chain have to use Keccak-512 over 64-byte words as described here.
 
 
 .. _bytes-and-string:
@@ -156,13 +158,13 @@ above it aliases its low 256 bits on the chain.
 
 ``bytes`` and ``string`` are encoded identically.
 In general, the encoding is similar to ``bytes1[]``, in the sense that there is a slot for the array itself and
-a data area that is computed using a ``keccak256`` hash of that slot's position.
+a data area that is computed using a ``keccak512`` hash of that slot's position.
 However, for short values (shorter than 64 bytes) the array elements are stored together with the length in the same slot.
 
-In particular: if the data is at most ``31`` bytes long, the elements are stored
+In particular: if the data is at most ``63`` bytes long, the elements are stored
 in the higher-order bytes (left aligned) and the lowest-order byte stores the value ``length * 2``.
-For byte arrays that store data which is ``32`` or more bytes long, the main slot ``p`` stores ``length * 2 + 1`` and the data is
-stored as usual in ``keccak256(p)``. This means that you can distinguish a short array from a long array
+For byte arrays that store data which is ``64`` or more bytes long, the main slot ``p`` stores ``length * 2 + 1`` and the data is
+stored as usual in ``keccak512(p)``. This means that you can distinguish a short array from a long array
 by checking if the lowest bit is set: short (not set) and long (set).
 
 .. note::
@@ -221,9 +223,9 @@ where
 - ``encoding`` how the data is encoded in storage, where the possible values are:
 
   - ``inplace``: data is laid out contiguously in storage (see :ref:`above <storage-inplace-encoding>`).
-  - ``mapping``: Keccak-256 hash-based method (see :ref:`above <storage-hashed-encoding>`).
-  - ``dynamic_array``: Keccak-256 hash-based method (see :ref:`above <storage-hashed-encoding>`).
-  - ``bytes``: single slot or Keccak-256 hash-based depending on the data size (see :ref:`above <bytes-and-string>`).
+  - ``mapping``: Keccak-512 hash-based method (see :ref:`above <storage-hashed-encoding>`).
+  - ``dynamic_array``: Keccak-512 hash-based method (see :ref:`above <storage-hashed-encoding>`).
+  - ``bytes``: single slot or Keccak-512 hash-based depending on the data size (see :ref:`above <bytes-and-string>`).
 
 - ``label`` is the canonical type name.
 - ``numberOfBytes`` is the number of used bytes (as a decimal string).

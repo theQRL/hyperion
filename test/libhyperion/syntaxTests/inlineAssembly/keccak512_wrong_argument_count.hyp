@@ -1,0 +1,15 @@
+contract C {
+    function f() public pure {
+        assembly {
+            pop(keccak512())
+            pop(keccak512(1))
+            pop(keccak512(1, 2, 3))
+            keccak512(1, 2)
+        }
+    }
+}
+// ----
+// TypeError 7000: (79-88): Function "keccak512" expects 2 arguments but got 0.
+// TypeError 7000: (108-117): Function "keccak512" expects 2 arguments but got 1.
+// TypeError 7000: (138-147): Function "keccak512" expects 2 arguments but got 3.
+// TypeError 3083: (170-185): Top-level expressions are not supposed to return values (this expression returns 1 value). Use ``pop()`` or assign them.

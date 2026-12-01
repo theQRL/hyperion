@@ -1,0 +1,25 @@
+// A struct value starts at the slot of its key and takes the slots after it. A negative key is
+// sign-extended to the 64 bytes that are hashed. The expected slots were computed with go-qrl's
+// crypto.Keccak512.
+contract C {
+    struct S { uint a; uint b; }
+    mapping(uint => S) m;      // slot 0
+    mapping(int => uint) n;    // slot 1
+
+    function set() public {
+        m[3] = S(0x11, 0x12);
+        n[-1] = 0x21;
+    }
+    function load(uint slot) public view returns (uint r) {
+        assembly { r := sload(slot) }
+    }
+    function get() public view returns (uint, uint, uint) {
+        return (m[3].a, m[3].b, n[-1]);
+    }
+}
+// ----
+// set() ->
+// load(uint512): 0xc67812dff1bb39fc765d0ee1f68d3986b97733897397095ac1509e43b99e9b6e97dcfdb3033dd05fe2c4022d695be0324be7f6c89c40610e3d678a43872c6b88 -> 0x11
+// load(uint512): 0xc67812dff1bb39fc765d0ee1f68d3986b97733897397095ac1509e43b99e9b6e97dcfdb3033dd05fe2c4022d695be0324be7f6c89c40610e3d678a43872c6b89 -> 0x12
+// load(uint512): 0x71d136b88923137a844b0e18d3fc6e5ac3b7142f07d00e598546667cd5065cd4b0c8efb4fdae3397fc32e0b374bf3254ae91a404834c551f8eaa9063b431c64f -> 0x21
+// get() -> 0x11, 0x12, 0x21

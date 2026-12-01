@@ -36,6 +36,7 @@
 #include <libhyputil/Common.h>
 #include <libhyputil/FunctionSelector.h>
 #include <libhyputil/Keccak256.h>
+#include <libhyputil/Keccak512.h>
 #include <libhyputil/Whiskers.h>
 #include <libhyputil/XmssVerify.h>
 #include <libhyputil/StackTooDeepString.h>
@@ -170,7 +171,7 @@ void ExpressionCompiler::appendStateVariableAccessor(VariableDeclaration const& 
 					let post_data_ptr := add(key_ptr, add(key_len, <wordSize>))
 					let orig_data := mload(post_data_ptr)
 					mstore(post_data_ptr, slot_pos)
-					let hash := keccak256(add(key_ptr, <wordSize>), add(key_len, <wordSize>))
+					let hash := keccak512(add(key_ptr, <wordSize>), add(key_len, <wordSize>))
 					mstore(post_data_ptr, orig_data)
 					slot_pos := hash
 				})")
@@ -190,7 +191,7 @@ void ExpressionCompiler::appendStateVariableAccessor(VariableDeclaration const& 
 				utils().copyToStackTop(static_cast<unsigned>(paramTypes.size() - i), 1);
 				utils().storeInMemory(0, *paramTypes[i]);
 				m_context << u256(2 * VMWordBytes) << u256(0);
-				m_context << Instruction::KECCAK256;
+				m_context << Instruction::KECCAK512;
 			}
 
 			// push offset
@@ -245,15 +246,8 @@ void ExpressionCompiler::appendStateVariableAccessor(VariableDeclaration const& 
 				if (!arrayType->isByteArrayOrString())
 					continue;
 			std::pair<u256, unsigned> const& offsets = structType->storageOffsetsOfMember(names[i]);
+			m_context << Instruction::DUP1 << u256(offsets.first) << Instruction::ADD << u256(offsets.second);
 			Type const* memberType = structType->memberType(names[i]);
-			m_context << Instruction::DUP1 << u256(offsets.first) << Instruction::ADD;
-			if (StructType::memberSlotOffsetNeedsRangeCheck(offsets.first))
-			{
-				// stack: slot member_slot
-				m_context << Instruction::DUP1 << memberType->storageSize() << Instruction::ADD << Instruction::DUP2 << u256(0);
-				m_context.callYulFunction(m_context.utilFunctions().storageRangeCheckFunction(), 3, 0);
-			}
-			m_context << u256(offsets.second);
 			StorageItem(m_context, *memberType).retrieveValue(SourceLocation(), true);
 			utils().convertType(*memberType, *returnTypes[i]);
 			utils().moveToStackTop(returnTypes[i]->sizeOnStack());
@@ -905,32 +899,44 @@ bool ExpressionCompiler::visit(FunctionCall const& _functionCall)
 			break;
 		}
 		case FunctionType::Kind::KECCAK256:
+		case FunctionType::Kind::KECCAK512:
 		{
 			hypAssert(arguments.size() == 1, "");
 			hypAssert(!function.padArguments(), "");
+			// The keccak256 result is a bytes32 and must be left-aligned in the VM word, where KECCAK256
+			// leaves it in the low 256 bits. The keccak512 result is a bytes64, and fills the word as
+			// KECCAK512 leaves it.
+			bool const fillsWord = function.kind() == FunctionType::Kind::KECCAK512;
+			Instruction const hashInstruction = fillsWord ? Instruction::KECCAK512 : Instruction::KECCAK256;
 			Type const* argType = arguments.front()->annotation().type;
 			hypAssert(argType, "");
 			arguments.front()->accept(*this);
 			if (auto const* stringLiteral = dynamic_cast<StringLiteralType const*>(argType))
-				// Optimization: Compute keccak256 on string literals at compile-time.
-				// keccak256 result is bytes32, must be left-aligned in the VM word.
-				m_context << (u512(h256::Arith(keccak256(stringLiteral->value()))) << (VMWordBits - 256));
+			{
+				// Optimization: Compute the hash of string literals at compile-time.
+				if (fillsWord)
+					m_context << u512(h512::Arith(keccak512(asBytes(stringLiteral->value()))));
+				else
+					m_context << (u512(h256::Arith(keccak256(stringLiteral->value()))) << (VMWordBits - 256));
+			}
 			else if (*argType == *TypeProvider::bytesMemory() || *argType == *TypeProvider::stringMemory())
 			{
 				// Optimization: If type is bytes or string, then do not encode,
-				// but directly compute keccak256 on memory.
+				// but directly compute the hash on memory.
 				ArrayUtils(m_context).retrieveLength(*TypeProvider::bytesMemory());
 				m_context << Instruction::SWAP1 << u256(VMWordBytes) << Instruction::ADD;
-				m_context << Instruction::KECCAK256;
-				utils().leftShiftNumberOnStack(VMWordBits - 256);
+				m_context << hashInstruction;
+				if (!fillsWord)
+					utils().leftShiftNumberOnStack(VMWordBits - 256);
 			}
 			else
 			{
 				utils().fetchFreeMemoryPointer();
 				utils().packedEncode({argType}, TypePointers());
 				utils().toSizeAfterFreeMemoryPointer();
-				m_context << Instruction::KECCAK256;
-				utils().leftShiftNumberOnStack(VMWordBits - 256);
+				m_context << hashInstruction;
+				if (!fillsWord)
+					utils().leftShiftNumberOnStack(VMWordBits - 256);
 			}
 			break;
 		}
@@ -1063,8 +1069,8 @@ bool ExpressionCompiler::visit(FunctionCall const& _functionCall)
 		case FunctionType::Kind::BlockHash:
 		{
 			acceptAndConvert(*arguments[0], *function.parameterTypes()[0], true);
+			// BLOCKHASH pushes a Keccak-512 hash, which fills the word as the bytes64 result does.
 			m_context << Instruction::BLOCKHASH;
-			utils().leftShiftNumberOnStack(VMWordBits - 256);
 			break;
 		}
 		case FunctionType::Kind::AddMod:
@@ -1947,14 +1953,8 @@ bool ExpressionCompiler::visit(MemberAccess const& _memberAccess)
 				*TypeProvider::address(),
 				true
 			);
-			m_context << Instruction::EXTCODEHASH << Instruction::DUP1;
-			utils().leftShiftNumberOnStack(VMWordBits - 256);
-			m_context
-				<< Instruction::SWAP1
-				<< ((u512(1) << (VMWordBits - 256)) - 1)
-				<< Instruction::NOT
-				<< Instruction::AND
-				<< Instruction::OR;
+			// EXTCODEHASH pushes a Keccak-512 hash, which fills the word as the bytes64 result does.
+			m_context << Instruction::EXTCODEHASH;
 		}
 		else if ((std::set<std::string>{"send", "transfer"}).count(member))
 		{
@@ -2104,14 +2104,7 @@ bool ExpressionCompiler::visit(MemberAccess const& _memberAccess)
 		case DataLocation::Storage:
 		{
 			std::pair<u256, unsigned> const& offsets = type.storageOffsetsOfMember(member);
-			m_context << offsets.first << Instruction::ADD;
-			if (StructType::memberSlotOffsetNeedsRangeCheck(offsets.first))
-			{
-				// stack: member_slot
-				m_context << Instruction::DUP1 << memberType->storageSize() << Instruction::ADD << Instruction::DUP2 << u256(0);
-				m_context.callYulFunction(m_context.utilFunctions().storageRangeCheckFunction(), 3, 0);
-			}
-			m_context << u256(offsets.second);
+			m_context << offsets.first << Instruction::ADD << u256(offsets.second);
 			setLValueToStorageItem(_memberAccess);
 			break;
 		}
@@ -2279,7 +2272,8 @@ bool ExpressionCompiler::visit(IndexAccess const& _indexAccess)
 					TypePointers{keyType}
 				);
 				m_context << Instruction::SWAP1;
-				utils().storeInMemoryDynamic(*TypeProvider::uint256());
+				// The slot of the mapping is a whole word, which uint256 would cut.
+				utils().storeInMemoryDynamic(*TypeProvider::uint(VMWordBits));
 				utils().toSizeAfterFreeMemoryPointer();
 			}
 			else
@@ -2288,10 +2282,11 @@ bool ExpressionCompiler::visit(IndexAccess const& _indexAccess)
 				appendExpressionCopyToMemory(*keyType, *_indexAccess.indexExpression());
 				m_context << Instruction::SWAP1;
 				hypAssert(CompilerUtils::freeMemoryPointer >= 2 * VMWordBytes, "");
-				utils().storeInMemoryDynamic(*TypeProvider::uint256());
+				utils().storeInMemoryDynamic(*TypeProvider::uint(VMWordBits));
 				m_context << u256(0);
 			}
-			m_context << Instruction::KECCAK256;
+			// The slot of the value is the Keccak-512 hash of the key and of the slot of the mapping.
+			m_context << Instruction::KECCAK512;
 			m_context << u256(0);
 			setLValueToStorageItem(_indexAccess);
 			break;

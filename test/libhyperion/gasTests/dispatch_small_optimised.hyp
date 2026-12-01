@@ -9,11 +9,11 @@ contract Small {
 // optimize-runs: 2
 // ----
 // creation:
-//   codeDepositCost: 77400
-//   executionCost: 91
-//   totalCost: 77491
+//   codeDepositCost: 59000
+//   executionCost: 79
+//   totalCost: 59079
 // external:
 //   fallback: 117
 //   a(): 2259
-//   b(uint512): 4627
-//   f1(uint512): 46805
+//   b(uint512): 4596
+//   f1(uint512): 46774

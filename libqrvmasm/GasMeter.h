@@ -58,6 +58,10 @@ namespace GasCosts
 	static unsigned const expByteGas = 50;
 	static unsigned const keccak256Gas = 30;
 	static unsigned const keccak256WordGas = 6;
+	/// KECCAK512 costs twice as much as KECCAK256, for the instruction and for each word hashed:
+	/// Keccak-512 absorbs 72 bytes in a permutation, Keccak-256 136.
+	static unsigned const keccak512Gas = 60;
+	static unsigned const keccak512WordGas = 12;
 	/// Corresponds to ACCESS_LIST_ADDRESS_COST from EIP-2930
 	static unsigned const accessListAddressCost = 2400;
 	/// Corresponds to ACCESS_LIST_STORAGE_COST from EIP-2930

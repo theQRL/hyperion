@@ -83,6 +83,7 @@ struct QRVMDialect: public Dialect
 	BuiltinFunctionForQRVM const* storageStoreFunction(YulString /*_type*/) const override { return builtin("sstore"_yulstring); }
 	BuiltinFunctionForQRVM const* storageLoadFunction(YulString /*_type*/) const override { return builtin("sload"_yulstring); }
 	YulString hashFunction(YulString /*_type*/) const override { return "keccak256"_yulstring; }
+	YulString wordHashFunction(YulString /*_type*/) const override { return "keccak512"_yulstring; }
 
 	static QRVMDialect const& strictAssemblyForQRVM(langutil::QRVMVersion _version);
 	static QRVMDialect const& strictAssemblyForQRVMObjects(langutil::QRVMVersion _version);

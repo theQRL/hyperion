@@ -195,7 +195,8 @@ void CompilerUtils::loadFromMemoryDynamic(
 
 void CompilerUtils::storeInMemory(unsigned _offset)
 {
-	unsigned numBytes = prepareMemoryStore(*TypeProvider::uint256(), true);
+	// The value is a whole word, a storage slot for instance, which a narrower type would cut.
+	unsigned numBytes = prepareMemoryStore(*TypeProvider::uint(VMWordBits), true);
 	if (numBytes > 0)
 		m_context << u256(_offset) << Instruction::MSTORE;
 }
@@ -1130,7 +1131,7 @@ unsigned CompilerUtils::sizeOnStack(std::vector<Type const*> const& _variableTyp
 void CompilerUtils::computeHashStatic()
 {
 	storeInMemory(0);
-	m_context << u256(VMWordBytes) << u256(0) << Instruction::KECCAK256;
+	m_context << u256(VMWordBytes) << u256(0) << Instruction::KECCAK512;
 }
 
 void CompilerUtils::copyContractCodeToMemory(ContractDefinition const& contract, bool _creation)

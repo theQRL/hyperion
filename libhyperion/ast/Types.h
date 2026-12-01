@@ -859,10 +859,6 @@ public:
 	unsigned calldataEncodedSize(bool) const override;
 	unsigned calldataEncodedTailSize() const override;
 	bool isDynamicallySized() const override { return m_hasDynamicLength; }
-	/// @returns true if a slot derived from this array's base at run time has to be checked to
-	/// lie below 2**StorageKeyBits: always for dynamic arrays, whose length is a run-time value,
-	/// and for static arrays of at least 2**StorageRangeCheckThresholdBits slots.
-	bool storageSlotsNeedRangeCheck() const;
 	bool isDynamicallyEncoded() const override;
 	bigint storageSizeUpperBound() const override;
 	u256 storageSize() const override;
@@ -1039,13 +1035,6 @@ public:
 	u256 memoryDataSize() const override;
 	bigint storageSizeUpperBound() const override;
 	u256 storageSize() const override;
-	/// @returns true if the slots of this struct have to be checked to lie below 2**StorageKeyBits
-	/// when it is cleared or copied as a whole: from 2**StorageRangeCheckThresholdBits slots on.
-	bool storageSlotsNeedRangeCheck() const;
-	/// @returns true if the member at slot offset @a _slotOffset from a base derived at run time has
-	/// to be checked to lie below 2**StorageKeyBits when it is accessed, see
-	/// StorageRangeCheckThresholdBits.
-	static bool memberSlotOffsetNeedsRangeCheck(u256 const& _slotOffset);
 	bool containsNestedMapping() const override;
 	bool nameable() const override { return true; }
 	std::string toString(bool _withoutDataLocation) const override;
@@ -1269,6 +1258,7 @@ public:
 		Send, ///< CALL, but without data and gas
 		Transfer, ///< CALL, but without data and throws on error
 		KECCAK256, ///< KECCAK256
+		KECCAK512, ///< KECCAK512, whose result fills the word
 		Revert, ///< REVERT
 		DepositRoot, ///< CALL to special contract for depositroot
 		SHA256, ///< CALL to special contract for sha256
@@ -1500,6 +1490,7 @@ public:
 		switch (m_kind)
 		{
 		case FunctionType::Kind::KECCAK256:
+		case FunctionType::Kind::KECCAK512:
 		case FunctionType::Kind::SHA256:
 		case FunctionType::Kind::SHAKE256:
 		case FunctionType::Kind::BareCall:

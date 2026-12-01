@@ -664,6 +664,7 @@ void SMTEncoder::endVisit(FunctionCall const& _funCall)
 	case FunctionType::Kind::BareCall:
 		break;
 	case FunctionType::Kind::KECCAK256:
+	case FunctionType::Kind::KECCAK512:
 	case FunctionType::Kind::DepositRoot:
 	case FunctionType::Kind::SHA256:
 	case FunctionType::Kind::XMSSVerify:
@@ -840,9 +841,13 @@ void SMTEncoder::visitCryptoFunction(FunctionCall const& _funCall)
 		result = smtutil::Expression::select(state().cryptoFunction("keccak256"), arg0);
 	else if (kind == FunctionType::Kind::SHA256)
 		result = smtutil::Expression::select(state().cryptoFunction("sha256"), arg0);
-	else if (kind == FunctionType::Kind::SHAKE256)
+	else if (kind == FunctionType::Kind::SHAKE256 || kind == FunctionType::Kind::KECCAK512)
 	{
-		auto digest = smtutil::Expression::select(state().cryptoFunction("shake256"), arg0);
+		// Both have a 64-byte result, which the crypto tuple keeps as two halves.
+		auto digest = smtutil::Expression::select(
+			state().cryptoFunction(kind == FunctionType::Kind::SHAKE256 ? "shake256" : "keccak512"),
+			arg0
+		);
 		auto high = smtutil::Expression::tuple_get(digest, 0);
 		auto low = smtutil::Expression::tuple_get(digest, 1);
 		auto halfType = TypeProvider::fixedBytes(32);

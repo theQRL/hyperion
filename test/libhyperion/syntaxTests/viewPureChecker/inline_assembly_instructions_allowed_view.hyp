@@ -29,6 +29,7 @@ contract C {
             pop(mulmod(0, 1, 2))
             pop(signextend(0, 1))
             pop(keccak256(0, 1))
+            pop(keccak512(0, 1))
             pop(0)
             pop(mload(0))
             mstore(0, 1)
@@ -85,7 +86,7 @@ contract C {
     }
 }
 // ----
-// Warning 5740: (94-1735): Unreachable code.
-// Warning 5740: (1748-1760): Unreachable code.
-// Warning 5740: (1773-1782): Unreachable code.
-// Warning 5740: (1950-2242): Unreachable code.
+// Warning 5740: (94-1768): Unreachable code.
+// Warning 5740: (1781-1793): Unreachable code.
+// Warning 5740: (1806-1815): Unreachable code.
+// Warning 5740: (1983-2275): Unreachable code.

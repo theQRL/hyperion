@@ -117,6 +117,9 @@ void GasMeterVisitor::instructionCostsInternal(qrvmasm::Instruction _instruction
 	else if (_instruction == qrvmasm::Instruction::KECCAK256)
 		// Assumes that Keccak-256 is computed on a single word (rounded up).
 		m_runGas += qrvmasm::GasCosts::keccak256Gas + qrvmasm::GasCosts::keccak256WordGas;
+	else if (_instruction == qrvmasm::Instruction::KECCAK512)
+		// The same assumption for Keccak-512.
+		m_runGas += qrvmasm::GasCosts::keccak512Gas + qrvmasm::GasCosts::keccak512WordGas;
 	else
 		m_runGas += qrvmasm::GasMeter::runGas(_instruction);
 	m_dataGas += singleByteDataGas();

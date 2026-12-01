@@ -34,8 +34,10 @@ namespace hyperion::test
 using util::fromHex;
 using util::h512;
 
-// Fixed vectors generated with cyyber/go-qrl crypto.CreateAddress/CreateAddress2 at
-// d4f0d2effde840d4a2c59637d353ef2d72a1b6aa. The sender contains bytes 0x01 through 0x40.
+// Fixed vectors generated with cyyber/go-qrl crypto.CreateAddress at
+// d4f0d2effde840d4a2c59637d353ef2d72a1b6aa and crypto.CreateAddress2 at
+// 1b8d476b2234dfe11327e2015951b306124245a6, where the hash of the init code is a Keccak-512 hash.
+// The sender contains bytes 0x01 through 0x40.
 BOOST_FIXTURE_TEST_SUITE(QRVMHostTest, frontend::test::HyperionExecutionFramework)
 
 BOOST_AUTO_TEST_CASE(create_address_vectors)
@@ -125,22 +127,22 @@ BOOST_AUTO_TEST_CASE(create2_address_vectors)
 			"0000000000000000000000000000000000000000000000000000000000000000"
 			"0000000000000000000000000000000000000000000000000000000000000000"
 		), fromHex(""), h512(
-			"5c070f5ad17d7ca187f144b9cfc547e7390f5677d8b0f266afca2c19e77e45f4"
-			"30ecc4bce95f1a209fb9031c6bf775fcce21c5a4a3ecc65e0e3f4a23da03746d"
+			"eefb6e874c3ce85df7311a828a8c785cbf7062955022ed50d150bf9aadb2798d"
+			"682d54a4856c99148aeaa0dc8d887f899fa01f9ebe253d918fd33b569b2208a2"
 		)},
 		{fromHex(
 			"8000000000000000000000000000000000000000000000000000000000000012"
 			"34000000000000000000000000000000000000000000000000000000000000ff"
 		), fromHex("60016000f3"), h512(
-			"63b5fe8fc2057b78a9c7444b87dcc8216053eb05a20d2b5ec7c266efc1e047d2"
-			"a43ddfc316fde908b197b4258d2e86f1b48dd8270e5064647cd34db69d774bc7"
+			"ae75cd6a2841a898854f40c4c793e256fd8a8a6c44e79d612b1c250a23766507"
+			"138dca8df862d05ae8ffa9495975eca9f9bf206c2d43674121cf1ed082fb1c66"
 		)},
 		{fromHex(
 			"0000000000000000000000000000000000000000000000000000000000000012"
 			"34000000000000000000000000000000000000000000000000000000000000ff"
 		), fromHex("60016000f3"), h512(
-			"2ce467a682b5a899193fd87fd0f064402d930d878fa0a1b0ad2d0c0f47326471"
-			"66ac2ea56c0d3171cde56df4caf8d40c5dee1787d703791f313f22736ee23e5b"
+			"44a4a4af54b528ee6a28ff65667bd4f2744ffb9a0cbc4fdf5d3285ac6c77fa60"
+			"053d05c6ca8ea56eeaa3497cd9eff9ff1d4cf2b4d591deff8d831f5aec7e8d6b"
 		)},
 	};
 	for (auto const& test: cases)
@@ -436,6 +438,63 @@ BOOST_AUTO_TEST_CASE(modexp_length_limit)
 			}
 		}
 	}
+}
+
+BOOST_AUTO_TEST_CASE(code_hash_is_keccak512)
+{
+	// go-qrl keeps the Keccak-512 hash of the code of an account, and EXTCODEHASH pushes all of it.
+	// The values are types.EmptyCodeHash and crypto.Keccak512Hash of the code 0x00, which the init
+	// code below deploys, in cyyber/go-qrl at 1b8d476b2234dfe11327e2015951b306124245a6.
+	h512 const emptyCodeHash(
+		"0eab42de4c3ceb9235fc91acffe746b29c29a8c366b7c60e4e67c466f36a4304"
+		"c00fa9caf9d87976ba469bcbe06713b435f091ef2769fb160cdab33d3670680e"
+	);
+	h512 const deployedCodeHash(
+		"40f0a44b4452c44baf401b49411f861caac716ba87be7d6894757f1114fcec44"
+		"a4d4a9f44bcab569fabc676e761fe9d097dd191d5d9c71d66250b3e867071553"
+	);
+
+	for (uint64_t precompile = 1; precompile <= 7; ++precompile)
+		BOOST_TEST_CONTEXT("precompile " << precompile)
+			BOOST_CHECK_EQUAL(
+				QRVMHost::convertFromQRVMC(m_qrvmcHost->get_code_hash(qrvmc::address{precompile})),
+				emptyCodeHash
+			);
+	BOOST_CHECK_EQUAL(QRVMHost::convertFromQRVMC(m_qrvmcHost->get_code_hash(qrvmc::address{8})), h512{});
+
+	qrvmc_message message{};
+	message.kind = QRVMC_CREATE;
+	message.depth = 1;
+	message.gas = 1000000;
+	for (size_t i = 0; i < sizeof(message.sender.bytes); ++i)
+		message.sender.bytes[i] = static_cast<uint8_t>(i + 1);
+	bytes const initcode = fromHex("60016000f3");
+	message.input_data = initcode.data();
+	message.input_size = initcode.size();
+	auto const result = m_qrvmcHost->call(message);
+	BOOST_REQUIRE_EQUAL(result.status_code, QRVMC_SUCCESS);
+	BOOST_CHECK_EQUAL(
+		QRVMHost::convertFromQRVMC(m_qrvmcHost->get_code_hash(result.create_address)),
+		deployedCodeHash
+	);
+}
+
+BOOST_AUTO_TEST_CASE(block_hash_fills_the_word)
+{
+	// go-qrl hashes a block with Keccak-512, and BLOCKHASH pushes all 64 bytes of the hash.
+	m_qrvmcHost->tx_context.block_number = 300;
+	for (int64_t number: {44, 299})
+		BOOST_TEST_CONTEXT("block " << number)
+		{
+			h512 const hash = QRVMHost::convertFromQRVMC(m_qrvmcHost->get_block_hash(number));
+			BOOST_CHECK_EQUAL(hash, QRVMHost::blockHash(number));
+			bytes const hashBytes = hash.asBytes();
+			BOOST_CHECK(std::none_of(hashBytes.begin(), hashBytes.end(), [](uint8_t _byte) { return _byte == 0; }));
+		}
+	// Only the 256 blocks before the current one have a hash.
+	for (int64_t number: {-1, 43, 300, 301})
+		BOOST_TEST_CONTEXT("block " << number)
+			BOOST_CHECK_EQUAL(QRVMHost::convertFromQRVMC(m_qrvmcHost->get_block_hash(number)), h512{});
 }
 
 BOOST_AUTO_TEST_SUITE_END()

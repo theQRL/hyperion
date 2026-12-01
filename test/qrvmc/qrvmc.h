@@ -226,9 +226,8 @@ typedef struct qrvmc_tx_context (*qrvmc_get_tx_context_fn)(struct qrvmc_host_con
  * If the information about the requested block is not available, then this is signalled by
  * returning null bytes.
  *
- * A 32-byte block hash occupies the lower 32 bytes of the returned value
- * (bytes of highest indices); the upper 32 bytes are zero, following the same
- * zero-extension convention as for storage keys.
+ * A block hash is the Keccak-512 hash of the block header and fills the 64 bytes
+ * of the returned value.
  *
  * @param context  The pointer to the Host execution context.
  * @param number   The block number.
@@ -494,9 +493,8 @@ typedef bool (*qrvmc_account_exists_fn)(struct qrvmc_host_context* context,
  *
  * This callback function is used by a VM to query the given account storage entry.
  *
- * A 32-byte storage key occupies the lower 32 bytes of the 64-byte @p key value
- * (bytes of highest indices); the upper 32 bytes are zero. Hosts hashing into
- * a 32-byte key space may safely ignore the upper 32 bytes.
+ * A storage key is the whole 64-byte @p key value: two keys that differ in any
+ * byte, also in one of the upper 32, are two storage entries.
  *
  * @param context  The Host execution context.
  * @param address  The address of the account.
@@ -517,7 +515,7 @@ typedef qrvmc_bytes64 (*qrvmc_get_storage_fn)(struct qrvmc_host_context* context
  * The transient storage is separate from the account storage and lives for a single
  * transaction: the Host MUST start every transaction with all of it empty.
  *
- * The @p key follows the same zero-extension convention as in ::qrvmc_get_storage_fn.
+ * The @p key is the whole 64-byte value, as in ::qrvmc_get_storage_fn.
  *
  * @param context  The Host execution context.
  * @param address  The address of the account.
@@ -635,7 +633,7 @@ enum qrvmc_storage_status
  * VM implementations only modify storage of the account of the current execution context
  * (i.e. referenced by qrvmc_message::recipient).
  *
- * The @p key follows the same zero-extension convention as in ::qrvmc_get_storage_fn.
+ * The @p key is the whole 64-byte value, as in ::qrvmc_get_storage_fn.
  *
  * @param context  The pointer to the Host execution context.
  * @param address  The address of the account.
@@ -662,7 +660,7 @@ typedef enum qrvmc_storage_status (*qrvmc_set_storage_fn)(struct qrvmc_host_cont
  * The Host reverts the changes of a call which has not ended with ::QRVMC_SUCCESS
  * in the same way it reverts the changes to the account storage.
  *
- * The @p key follows the same zero-extension convention as in ::qrvmc_get_storage_fn.
+ * The @p key is the whole 64-byte value, as in ::qrvmc_get_storage_fn.
  *
  * @param context  The pointer to the Host execution context.
  * @param address  The address of the account.
@@ -702,13 +700,11 @@ typedef size_t (*qrvmc_get_code_size_fn)(struct qrvmc_host_context* context,
 /**
  * Get code hash callback function.
  *
- * This callback function is used by a VM to get the keccak256 hash of the code stored
+ * This callback function is used by a VM to get the Keccak-512 hash of the code stored
  * in the account at the given address. For existing accounts not having a code, this
- * function returns keccak256 hash of empty data.
+ * function returns the Keccak-512 hash of empty data.
  *
- * The 32-byte keccak256 hash occupies the lower 32 bytes of the returned value
- * (bytes of highest indices); the upper 32 bytes are zero, following the same
- * zero-extension convention as for storage keys.
+ * The hash fills the 64 bytes of the returned value.
  *
  * @param context  The pointer to the Host execution context.
  * @param address  The address of the account.
@@ -929,6 +925,10 @@ enum qrvmc_revision
      * instruction of EIP-5656 (https://eips.ethereum.org/EIPS/eip-5656), and
      * the CLZ instruction of EIP-7939 (https://eips.ethereum.org/EIPS/eip-7939),
      * which counts the leading zero bits of the 512-bit word.
+     *
+     * Its state is in the 512-bit format of go-qrl: a storage key is a whole
+     * 64-byte word, block and code hashes are Keccak-512 hashes, and the
+     * KECCAK512 instruction pushes the Keccak-512 hash of a memory range.
      */
     QRVMC_ZOND = 0,
 

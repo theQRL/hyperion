@@ -6,9 +6,9 @@ contract Small {
 }
 // ----
 // creation:
-//   codeDepositCost: 138200
-//   executionCost: 115
-//   totalCost: 138315
+//   codeDepositCost: 109000
+//   executionCost: 103
+//   totalCost: 109103
 // external:
 //   fallback: 128
 //   a(): 2402

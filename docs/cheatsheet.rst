@@ -45,7 +45,7 @@ Members of ``address``
 
 - ``<address>.balance`` (``uint``): balance of the :ref:`address` in Planck
 - ``<address>.code`` (``bytes memory``): code at the :ref:`address` (can be empty)
-- ``<address>.codehash`` (``bytes32``): the codehash of the :ref:`address`
+- ``<address>.codehash`` (``bytes64``): the codehash of the :ref:`address`, which is the Keccak-512 hash of its code
 - ``<address payable>.send(uint amount) returns (bool)``: send given amount of Planck to :ref:`address`,
   returns ``false`` on failure
 - ``<address payable>.transfer(uint amount)``: send given amount of Planck to :ref:`address`, throws on failure
@@ -56,7 +56,7 @@ Members of ``address``
 Block and Transaction Properties
 ================================
 
-- ``blockhash(uint256 blockNumber) returns (bytes32)``: hash of the given block - only works for 256 most recent blocks
+- ``blockhash(uint256 blockNumber) returns (bytes64)``: Keccak-512 hash of the given block - only works for 256 most recent blocks
 - ``block.basefee`` (``uint256``): current block's base fee
 - ``block.chainid`` (``uint256``): current chain id
 - ``block.coinbase`` (``address payable``): current block miner's address
@@ -85,12 +85,13 @@ Validations and Assertions
 - ``revert()``: abort execution and revert state changes
 - ``revert(string memory message)``: abort execution and revert state changes providing an explanatory string
 
-.. index:: cryptography, keccak256, sha256, shake256, mldsa87verify, depositroot, xmssverify, addmod, mulmod
+.. index:: cryptography, keccak256, keccak512, sha256, shake256, mldsa87verify, depositroot, xmssverify, addmod, mulmod
 
 Mathematical and Cryptographic Functions
 ========================================
 
 - ``keccak256(bytes memory) returns (bytes32)``: compute the Keccak-256 hash of the input
+- ``keccak512(bytes memory) returns (bytes64)``: compute the Keccak-512 hash of the input
 - ``sha256(bytes memory) returns (bytes32)``: compute the SHA-256 hash of the input
 - ``shake256(bytes memory) returns (bytes64)``: compute a fixed 512-bit SHAKE256 digest through precompile address ``0x06``
 - ``mldsa87verify(bytes64 digest, bytes memory signature, bytes memory publicKey, bytes memory context) returns (bool)``: verify a FIPS 204 ML-DSA-87 signature (4627 bytes) by a public key (2592 bytes) over a 64-byte message representative (a ``bytes64`` value; narrower values need an explicit conversion), with a context of at most 255 bytes; implemented by the precompiled contract at address ``3``

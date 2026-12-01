@@ -5,10 +5,10 @@ contract C {
     function g() public view returns (uint) {
         return address(0).balance;
     }
-    function h() public view returns (bytes32) {
+    function h() public view returns (bytes64) {
         return address(this).codehash;
     }
-    function i() public view returns (bytes32) {
+    function i() public view returns (bytes64) {
         return address(0).codehash;
     }
 }

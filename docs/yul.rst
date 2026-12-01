@@ -824,7 +824,10 @@ the ``dup`` and ``swap`` instructions as well as ``jump`` instructions, labels a
 +-------------------------+-----+---+-----------------------------------------------------------------+
 | signextend(i, x)        |     | F | sign extend from (i*8+7)th bit counting from least significant  |
 +-------------------------+-----+---+-----------------------------------------------------------------+
-| keccak256(p, n)         |     | F | keccak(mem[p...(p+n)))                                          |
+| keccak256(p, n)         |     | F | keccak(mem[p...(p+n))), 32 bytes in the low half of the word,   |
+|                         |     |   | see the :ref:`note on hash widths <yul-hash-width>`             |
++-------------------------+-----+---+-----------------------------------------------------------------+
+| keccak512(p, n)         |     | F | Keccak-512 hash of mem[p...(p+n))), 64 bytes: the whole word    |
 +-------------------------+-----+---+-----------------------------------------------------------------+
 | pc()                    |     | F | current position in code                                        |
 +-------------------------+-----+---+-----------------------------------------------------------------+
@@ -879,7 +882,7 @@ the ``dup`` and ``swap`` instructions as well as ``jump`` instructions, labels a
 | mcopy(t, f, s)          | `-` | N | copy s bytes from mem at position f to mem at position t        |
 |                         |     |   | (see note below)                                                |
 +-------------------------+-----+---+-----------------------------------------------------------------+
-| extcodehash(a)          |     | C | code hash of address a                                          |
+| extcodehash(a)          |     | C | code hash of address a (see note below)                         |
 +-------------------------+-----+---+-----------------------------------------------------------------+
 | create(v, p, n)         |     | F | create new contract with code mem[p...(p+n)) and send v planck  |
 |                         |     |   | and return the new address; returns 0 on error                  |
@@ -932,6 +935,7 @@ the ``dup`` and ``swap`` instructions as well as ``jump`` instructions, labels a
 | gasprice()              |     | F | gas price of the transaction                                    |
 +-------------------------+-----+---+-----------------------------------------------------------------+
 | blockhash(b)            |     | F | hash of block nr b - only for last 256 blocks excluding current |
+|                         |     |   | (see note below)                                                |
 +-------------------------+-----+---+-----------------------------------------------------------------+
 | coinbase()              |     | F | current mining beneficiary                                      |
 +-------------------------+-----+---+-----------------------------------------------------------------+
@@ -954,13 +958,29 @@ the ``dup`` and ``swap`` instructions as well as ``jump`` instructions, labels a
   You need to use the ``returndatasize`` opcode to check which part of this memory area contains the return data.
   The remaining bytes will retain their values as of before the call.
 
+.. _yul-hash-width:
+
+.. note::
+  ``blockhash`` and ``extcodehash`` return a Keccak-512 hash, which is 64 bytes long and fills the
+  512-bit word. That is why ``blockhash`` and ``<address>.codehash`` have the type ``bytes64`` in
+  Hyperion. ``keccak512`` returns such a hash too, of the given range of memory, and its result can
+  be assigned to a ``bytes64`` variable as it is. It costs 60 gas and 12 gas for each 64-byte word
+  hashed, twice what ``keccak256`` costs. The compiler computes the storage slot of a mapping value
+  as ``keccak512`` of the 64-byte key followed by the 64-byte slot of the mapping, and the first
+  slot of the data of a dynamic array as ``keccak512`` of the 64-byte slot of the array (see
+  :ref:`Mappings and Dynamic Arrays <storage-hashed-encoding>`), so assembly that locates such
+  data has to use ``keccak512`` as well.
+  ``keccak256`` returns a hash of 32 bytes in the low 256 bits of the word, with the high
+  256 bits zero. A ``bytes32`` value has its bytes in the high 256 bits instead, so assembly that
+  assigns such a hash to a ``bytes32`` variable has to shift it: ``shl(256, keccak256(p, n))``.
+
 .. _yul-transient-storage:
 
 .. note::
   ``tload`` and ``tstore`` access the transient storage of the contract
   (`EIP-1153 <https://eips.ethereum.org/EIPS/eip-1153>`_). Like storage, it belongs to the contract the
   code runs for, it is reverted together with a call that does not succeed, ``tstore`` is not allowed
-  in a static call, and its slots are 256 bits wide (see :ref:`storage-key-width`). Unlike storage,
+  in a static call, and its slots are 512 bits wide (see :ref:`storage-key-width`). Unlike storage,
   it is empty at the start of every transaction and discarded at its end, and both opcodes cost
   a constant 100 gas.
 

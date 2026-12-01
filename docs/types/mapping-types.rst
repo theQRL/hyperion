@@ -16,7 +16,7 @@ You can think of mappings as `hash tables <https://en.wikipedia.org/wiki/Hash_ta
 such that every possible key exists and is mapped to a value whose
 byte-representation is all zeros, a type's :ref:`default value <default-value>`.
 The similarity ends there, the key data is not stored in a
-mapping, only its ``keccak256`` hash is used to look up the value.
+mapping, only its ``keccak512`` hash is used to look up the value.
 
 Because of this, mappings do not have a length or a concept of a key or
 value being set, and therefore cannot be erased without extra information

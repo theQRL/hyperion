@@ -538,7 +538,7 @@ MemberList::MemberMap AddressType::nativeMembers(ASTNode const*) const
 	MemberList::MemberMap members = {
 		{"balance", TypeProvider::uint(VMWordBits)},
 		{"code", TypeProvider::array(DataLocation::Memory)},
-		{"codehash",  TypeProvider::fixedBytes(32)},
+		{"codehash",  TypeProvider::fixedBytes(64)},
 		{"call", TypeProvider::function(strings{"bytes memory"}, strings{"bool", "bytes memory"}, FunctionType::Kind::BareCall, StateMutability::Payable)},
 		{"delegatecall", TypeProvider::function(strings{"bytes memory"}, strings{"bool", "bytes memory"}, FunctionType::Kind::BareDelegateCall, StateMutability::NonPayable)},
 		{"staticcall", TypeProvider::function(strings{"bytes memory"}, strings{"bool", "bytes memory"}, FunctionType::Kind::BareStaticCall, StateMutability::View)}
@@ -1792,11 +1792,6 @@ bigint ArrayType::storageSizeUpperBound() const
 		return length() * baseType()->storageSizeUpperBound();
 }
 
-bool ArrayType::storageSlotsNeedRangeCheck() const
-{
-	return isDynamicallySized() || storageSize() >= (u256(1) << StorageRangeCheckThresholdBits);
-}
-
 u256 ArrayType::storageSize() const
 {
 	if (isDynamicallySized())
@@ -2284,16 +2279,6 @@ bigint StructType::storageSizeUpperBound() const
 	for (auto const& member: members(nullptr))
 		size += member.type->storageSizeUpperBound();
 	return size;
-}
-
-bool StructType::storageSlotsNeedRangeCheck() const
-{
-	return storageSize() >= (u256(1) << StorageRangeCheckThresholdBits);
-}
-
-bool StructType::memberSlotOffsetNeedsRangeCheck(u256 const& _slotOffset)
-{
-	return _slotOffset >= (u256(1) << StorageRangeCheckThresholdBits);
 }
 
 u256 StructType::storageSize() const
@@ -3060,6 +3045,7 @@ std::string FunctionType::richIdentifier() const
 	case Kind::Send: id += "send"; break;
 	case Kind::Transfer: id += "transfer"; break;
 	case Kind::KECCAK256: id += "keccak256"; break;
+	case Kind::KECCAK512: id += "keccak512"; break;
 	case Kind::Revert: id += "revert"; break;
 	case Kind::DepositRoot: id += "depositroot"; break;
 	case Kind::SHA256: id += "sha256"; break;
@@ -3668,6 +3654,7 @@ bool FunctionType::isPure() const
 	//       the callgraph analyzer is in place
 	return
 		m_kind == Kind::KECCAK256 ||
+		m_kind == Kind::KECCAK512 ||
 		m_kind == Kind::DepositRoot ||
 		m_kind == Kind::SHA256 ||
 		m_kind == Kind::XMSSVerify ||
@@ -3803,6 +3790,7 @@ bool FunctionType::padArguments() const
 	case Kind::SHAKE256:
 	case Kind::MLDSA87Verify:
 	case Kind::KECCAK256:
+	case Kind::KECCAK512:
 	case Kind::DepositRoot:
 	case Kind::XMSSVerify:
 	case Kind::ABIEncodePacked:

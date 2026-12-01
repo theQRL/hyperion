@@ -287,7 +287,9 @@ public:
 	/// Stack post: <shifted_value>
 	void rightShiftNumberOnStack(unsigned _bits);
 
-	/// Appends code that computes the Keccak-256 hash of the topmost stack element of VM word type.
+	/// Appends code that computes the Keccak-512 hash of the topmost stack element of VM word type.
+	/// This is how the storage slot of the data of a dynamic array derives from the array's slot:
+	/// the hash fills the word, as a storage slot does.
 	void computeHashStatic();
 
 	/// Appends code that copies the code of the given contract to memory.

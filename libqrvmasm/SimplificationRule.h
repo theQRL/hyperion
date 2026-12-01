@@ -103,6 +103,7 @@ struct QRVMBuiltins
 	static auto constexpr MULMOD = PatternGenerator<Instruction::MULMOD>{};
 	static auto constexpr SIGNEXTEND = PatternGenerator<Instruction::SIGNEXTEND>{};
 	static auto constexpr KECCAK256 = PatternGenerator<Instruction::KECCAK256>{};
+	static auto constexpr KECCAK512 = PatternGenerator<Instruction::KECCAK512>{};
 	static auto constexpr ADDRESS = PatternGenerator<Instruction::ADDRESS>{};
 	static auto constexpr BALANCE = PatternGenerator<Instruction::BALANCE>{};
 	static auto constexpr ORIGIN = PatternGenerator<Instruction::ORIGIN>{};

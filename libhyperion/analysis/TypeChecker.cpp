@@ -2520,6 +2520,7 @@ void TypeChecker::typeCheckFunctionGeneralChecks(
 			}
 			else if (
 				_functionType->kind() == FunctionType::Kind::KECCAK256 ||
+				_functionType->kind() == FunctionType::Kind::KECCAK512 ||
 				_functionType->kind() == FunctionType::Kind::SHA256 ||
 				_functionType->kind() == FunctionType::Kind::SHAKE256
 			)
@@ -2643,6 +2644,7 @@ void TypeChecker::typeCheckFunctionGeneralChecks(
 					};
 				else if (
 					_functionType->kind() == FunctionType::Kind::KECCAK256 ||
+					_functionType->kind() == FunctionType::Kind::KECCAK512 ||
 					_functionType->kind() == FunctionType::Kind::SHA256 ||
 					_functionType->kind() == FunctionType::Kind::SHAKE256
 				)

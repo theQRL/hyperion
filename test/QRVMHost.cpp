@@ -146,8 +146,9 @@ void QRVMHost::reset()
 		qrvmc::address address{precompiledAddress};
 		// 1planck
 		accounts[address].balance = qrvmc::uint512be{1};
-		// Set according to EIP-1052.
-		accounts[address].codehash = 0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470_bytes64;
+		// Set according to EIP-1052. The code hash of an account without code is the Keccak-512
+		// hash of the empty string, as in go-qrl.
+		accounts[address].codehash = convertUintToQRVMC(h512::Arith(keccak512(bytes{})));
 	}
 }
 
@@ -247,7 +248,7 @@ qrvmc::Result QRVMHost::call(qrvmc_message const& _message) noexcept
 			bytes{0xff} +
 			bytes(begin(message.sender.bytes), end(message.sender.bytes)) +
 			bytes(begin(message.create2_salt.bytes), end(message.create2_salt.bytes)) +
-			keccak256(bytes(message.input_data, message.input_data + message.input_size)).asBytes()
+			keccak512(bytes(message.input_data, message.input_data + message.input_size)).asBytes()
 		);
 
 		message.recipient = convertToQRVMC(createAddress);
@@ -327,9 +328,10 @@ qrvmc::Result QRVMHost::call(qrvmc_message const& _message) noexcept
 		{
 			result.create_address = message.recipient;
 			destination.code = qrvmc::bytes(result.output_data, result.output_data + result.output_size);
-			destination.codehash = convertToQRVMC(
-				keccak256({result.output_data, result.output_size})
-			);
+			// The code hash is a Keccak-512 hash, as in go-qrl, and fills the word.
+			destination.codehash = convertUintToQRVMC(h512::Arith(
+				keccak512(bytesConstRef{result.output_data, result.output_size})
+			));
 		}
 	}
 
@@ -344,7 +346,12 @@ qrvmc::bytes64 QRVMHost::get_block_hash(int64_t _number) const noexcept
 	int64_t const currentBlock = tx_context.block_number;
 	if (_number < 0 || _number >= currentBlock || _number < currentBlock - 256)
 		return {};
-	return convertUintToQRVMC(u256("0x3737373737373737373737373737373737373737373737373737373737373737") + _number);
+	return convertUintToQRVMC(h512::Arith(blockHash(_number)));
+}
+
+h512 QRVMHost::blockHash(int64_t _number)
+{
+	return h512(h512::Arith(h512(bytes(VMWordBytes, 0x37))) + _number);
 }
 
 h512 QRVMHost::convertFromQRVMC(qrvmc::address const& _addr)
@@ -363,15 +370,6 @@ qrvmc::address QRVMHost::convertToQRVMC(h512 const& _addr)
 h512 QRVMHost::convertFromQRVMC(qrvmc::bytes64 const& _data)
 {
 	return h512(bytes(begin(_data.bytes), end(_data.bytes)));
-}
-
-qrvmc::bytes64 QRVMHost::convertToQRVMC(h256 const& _data)
-{
-	qrvmc::bytes64 d{};
-	// bytes32/hash left-aligned: place in upper 32 bytes (bytes 0-31).
-	for (unsigned i = 0; i < 32; ++i)
-		d.bytes[i] = _data[i];
-	return d;
 }
 
 u512 QRVMHost::convertUintFromQRVMC(qrvmc::bytes64 const& _data)
@@ -746,44 +744,6 @@ qrvmc::Result QRVMHost::resultWithGas(
 	result.output_data = _data.empty() ? nullptr : _data.data();
 	result.output_size = _data.size();
 	return result;
-}
-
-namespace
-{
-
-/// Folds a storage key to its low StorageKeyBits bits, as go-qrl keys storage.
-qrvmc::bytes64 storageKey(qrvmc::bytes64 const& _key) noexcept
-{
-	qrvmc::bytes64 key = _key;
-	std::fill_n(key.bytes, VMWordBytes - StorageKeyBits / 8, uint8_t{0});
-	return key;
-}
-
-}
-
-qrvmc::bytes64 QRVMHost::get_storage(qrvmc::address const& _addr, qrvmc::bytes64 const& _key) const noexcept
-{
-	return MockedHost::get_storage(_addr, storageKey(_key));
-}
-
-qrvmc_storage_status QRVMHost::set_storage(qrvmc::address const& _addr, qrvmc::bytes64 const& _key, qrvmc::bytes64 const& _value) noexcept
-{
-	return MockedHost::set_storage(_addr, storageKey(_key), _value);
-}
-
-qrvmc_access_status QRVMHost::access_storage(qrvmc::address const& _addr, qrvmc::bytes64 const& _key) noexcept
-{
-	return MockedHost::access_storage(_addr, storageKey(_key));
-}
-
-qrvmc::bytes64 QRVMHost::get_transient_storage(qrvmc::address const& _addr, qrvmc::bytes64 const& _key) const noexcept
-{
-	return MockedHost::get_transient_storage(_addr, storageKey(_key));
-}
-
-void QRVMHost::set_transient_storage(qrvmc::address const& _addr, qrvmc::bytes64 const& _key, qrvmc::bytes64 const& _value) noexcept
-{
-	MockedHost::set_transient_storage(_addr, storageKey(_key), _value);
 }
 
 StorageMap const& QRVMHost::get_address_storage(qrvmc::address const& _addr)

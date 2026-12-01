@@ -1,0 +1,26 @@
+// Slot arithmetic is modulo 2**512: the element of a dynamic array whose slot would lie past the
+// last one is at the slot the sum wraps around to. Only assembly makes an array that long.
+contract C {
+    uint[] a;      // slot 0
+    uint marker;   // slot 1
+
+    // The index of the element of `a` that is at slot 1.
+    function index() internal view returns (uint i) {
+        assembly {
+            mstore(0, a.slot)
+            i := add(sub(0, keccak512(0, 0x40)), 1)
+        }
+    }
+    function read() public returns (uint) {
+        marker = 42;
+        assembly { sstore(a.slot, not(0)) }
+        return a[index()];
+    }
+    function write() public returns (uint) {
+        a[index()] = 43;
+        return marker;
+    }
+}
+// ----
+// read() -> 42
+// write() -> 43

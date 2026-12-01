@@ -360,6 +360,52 @@ BOOST_AUTO_TEST_CASE(clz_gas)
 	testRunTimeGas("f()", std::vector<bytes>{encodeArgs()});
 }
 
+BOOST_AUTO_TEST_CASE(keccak512_gas)
+{
+	// 60 gas, 12 gas for each word hashed and the growth of memory: twice the 30 and 6 of KECCAK256.
+	// A word has 64 bytes and w words of memory cost 3 * w + w * w / 512 gas.
+	auto hashGas = [](Instruction _instruction, AssemblyItem const& _offset, AssemblyItem const& _size, u256 const& _memorySize)
+	{
+		GasMeter meter(std::make_shared<KnownState>(), hyperion::test::CommonOptions::get().qrvmVersion(), _memorySize);
+		meter.estimateMax(_size);
+		meter.estimateMax(_offset);
+		return meter.estimateMax(AssemblyItem{_instruction});
+	};
+	auto checkGas = [&](GasMeter::GasConsumption const& _gas, unsigned _expected)
+	{
+		BOOST_CHECK(!_gas.isInfinite);
+		BOOST_CHECK_EQUAL(_gas.value, u256(_expected));
+	};
+
+	// Inside the memory there is.
+	checkGas(hashGas(Instruction::KECCAK512, u256(0), u256(0), 0x100), 60);
+	checkGas(hashGas(Instruction::KECCAK512, u256(0), u256(1), 0x100), 60 + 12);
+	checkGas(hashGas(Instruction::KECCAK512, u256(0), u256(0x40), 0x100), 60 + 12);
+	checkGas(hashGas(Instruction::KECCAK512, u256(0), u256(0x41), 0x100), 60 + 2 * 12);
+	// The slot of a mapping value is the hash of two words.
+	checkGas(hashGas(Instruction::KECCAK512, u256(0), u256(0x80), 0x100), 60 + 2 * 12);
+	checkGas(hashGas(Instruction::KECCAK256, u256(0), u256(0x80), 0x100), 30 + 2 * 6);
+	// Two words of new memory.
+	checkGas(hashGas(Instruction::KECCAK512, u256(0), u256(0x80), 0), 60 + 2 * 12 + 6);
+
+	// The function has no parameter: the estimate of one that has both a parameter and a return
+	// value is infinite, and the comparison with the gas the QRVM uses would not take place.
+	// The value hashed is not a constant, so the optimizer keeps the instruction.
+	char const* sourceCode = R"(
+		contract A {
+			function f() public view returns (bytes64 r) {
+				assembly {
+					mstore(0, calldatasize())
+					mstore(0x40, 1)
+					r := keccak512(0, 0x80)
+				}
+			}
+		}
+	)";
+	testCreationTimeGas(sourceCode);
+	testRunTimeGas("f()", std::vector<bytes>{encodeArgs()});
+}
+
 BOOST_AUTO_TEST_CASE(mcopy_gas)
 {
 	// The estimate is exact for constant arguments, also where the copy extends memory:

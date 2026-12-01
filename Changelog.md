@@ -2,11 +2,18 @@
 
 Breaking Changes:
  * Code Generator: Generated code needs a QRVM that has the `MCOPY` opcode (EIP-5656, `0x5e`), which go-qrl has in Zond: the compiler uses it wherever it copies a range of memory. On a QRVM without the opcode such a copy is an invalid instruction.
+ * Type System: `blockhash` returns `bytes64` instead of `bytes32`. go-qrl hashes a block with Keccak-512 now, and `BLOCKHASH` pushes all 64 bytes of the hash. Code that keeps a block hash in a `bytes32` no longer compiles; `bytes32(blockhash(n))` keeps the first 32 bytes. Code compiled by an earlier version gets the last 32 bytes of the hash on such a chain.
+ * Type System: `<address>.codehash` is `bytes64` instead of `bytes32`. go-qrl keeps the Keccak-512 hash of the code of an account now, and `EXTCODEHASH` pushes all 64 bytes of it. The value no longer equals `keccak256(<address>.code)`, and for an account without code it is the Keccak-512 hash of the empty string. Code compiled by an earlier version gets the first 32 bytes of the hash combined with the last 32 bytes by a bitwise OR on such a chain.
+ * Code Generator: Derive the storage slot of a mapping value and of the data of a dynamic array, `bytes` or `string` with Keccak-512 instead of Keccak-256, as go-qrl's 512-bit state format requires of a compiler: `keccak512(h(k) . p)` and `keccak512(p)`, where the slot `p` is hashed as a 64-byte word and all 64 bytes of the hash are the slot, also as the `p` of a nested mapping or array. The storage layout of every contract with a mapping or a dynamic array changes: the same source reads and writes other slots than code compiled before, and a tool that computes such a slot off-chain has to use Keccak-512 too. Generated code needs a QRVM that has the `KECCAK512` opcode (`0x21`) and that keys storage by all 512 bits of a slot, which go-qrl does.
+ * Code Generator: Remove the run-time check that a derived storage slot lies below `2**256`, and its `Panic(0x32)` (CIPH-HYPERION-10). The chain keys storage by all 512 bits of a slot now, so a slot at or above `2**256` is no longer the slot of its low 256 bits, and slot arithmetic is modulo `2**512`. In inline assembly, `sload`, `sstore`, `tload` and `tstore` with keys that differ above bit 255 address two slots.
+ * Inline Assembly and Yul: Reserve the identifier `keccak512`, which is a builtin function now. A variable or function of that name in an assembly block is a parser error.
  * Inline Assembly and Yul: Reserve the identifiers `tload` and `tstore`, which are builtin functions now. A variable or function of either name in an assembly block is a parser error.
  * Inline Assembly and Yul: Reserve the identifier `mcopy`, which is a builtin function now. A variable or function of that name in an assembly block is a parser error.
  * Inline Assembly and Yul: Reserve the identifier `clz`, which is a builtin function now. A variable or function of that name in an assembly block is a parser error.
 
 Language Features:
+ * General: Add the global function `keccak512(bytes memory) returns (bytes64)` for the Keccak-512 hash of its argument, the hash go-qrl uses for the code hash of an account, for block hashes and for the state. As for `keccak256`, the hash of a string literal is computed at compile time. A declaration of that name shadows it.
+ * Inline Assembly and Yul: Add the builtin function `keccak512(p, n)` for the Keccak-512 hash of a range of memory (opcode `KECCAK512` `0x21`), which go-qrl has in Zond. The hash is 64 bytes and fills the word, so it can be assigned to a `bytes64` variable as it is, where a `keccak256` hash has to be shifted for a `bytes32` one. It is allowed in a `pure` function.
  * Inline Assembly and Yul: Add the builtin functions `tload` and `tstore` for transient storage (EIP-1153, opcodes `TLOAD` `0x5c` and `TSTORE` `0x5d`), which go-qrl has in Zond. `tload` needs `view` and `tstore` is not allowed in a `view` or `pure` function. The compiler warns on the first `tstore` of a compilation that transient storage outlives a call and should be cleared.
  * Inline Assembly and Yul: Add the builtin function `mcopy` for copying from memory to memory (EIP-5656, opcode `MCOPY` `0x5e`), which go-qrl has in Zond. The two ranges may overlap. It is allowed in a `pure` function.
  * Inline Assembly and Yul: Add the builtin function `clz` for the number of leading zero bits of a value (EIP-7939, opcode `CLZ` `0x1e`), which go-qrl has in Zond. The count is over the 512-bit word: it is 512 for zero and, for a value below `2**256`, 256 higher than on the EVM. It is allowed in a `pure` function.
@@ -16,9 +23,12 @@ Compiler Features:
  * Gas Estimator: Know the constant cost of `TLOAD` and `TSTORE`.
  * Gas Estimator: Know the cost of `MCOPY`, which includes the growth of memory to the higher of its two ranges.
  * Gas Estimator: Know the constant cost of `CLZ`.
+ * Gas Estimator: Know the cost of `KECCAK512`: 60 gas and 12 gas for each 64-byte word hashed, twice the cost of `KECCAK256`.
  * Optimizer: Do not move a `tload` over a write to transient storage or over a call that may write it, and never remove a `tstore`.
  * Optimizer: Never remove an `mcopy`. A store to memory that an `mcopy` may read is kept, and one that it overwrites before anything reads it is removed.
  * Optimizer: Evaluate `clz` of a constant at compile time.
+ * Optimizer: Treat `keccak512` as `keccak256`: evaluate the hash of known memory content at compile time where that saves gas, reuse the result of an earlier call on unchanged memory, keep a store to memory that it may read and remove a call whose result is not used. The two functions are told apart, so the hash of one is never taken for the hash of the other.
+ * SMTChecker: Model `keccak512` as an uninterpreted function of its argument, as `shake256` is.
 
 Build System:
  * Tests: Make the test host's `modexp` precompile follow go-qrl in failing a call whose base, exponent or modulus length exceeds 1024 bytes (EIP-7823) and in charging the gas of EIP-7883, and check it against go-qrl's updated test vectors.
@@ -26,6 +36,8 @@ Build System:
  * Tests: Give the test host transient storage. For that the imported QRVMC moves to the revision with the `get_transient_storage` and `set_transient_storage` Host methods, and the semantic tests of `tload` and `tstore` need a QRVM test engine that has `TLOAD` and `TSTORE`.
  * Tests: Run the semantic tests on a QRVM test engine that has `MCOPY`. Every test of a contract that copies a range of memory needs it now, which is about one in nine.
  * Tests: Run the semantic tests on a QRVM test engine that has `CLZ`, which the tests of `clz` need. The imported QRVMC moves to the revision of that engine, in which only a comment differs.
+ * Tests: Make the test host and the Yul interpreter key storage and transient storage by all 512 bits of a slot, as go-qrl does, instead of by its low 256 bits. The semantic tests need a QRVM test engine that does so too and that has `KECCAK512`: every test of a contract with a mapping or a dynamic storage array executes the opcode. The comments of the imported QRVMC follow that engine: a storage key is a whole 64-byte value, and block and code hashes are 64-byte Keccak-512 hashes.
+ * Tests: Make the test host follow go-qrl in reporting a block hash of 64 bytes and the Keccak-512 hash of the code of an account, and in deriving the address of a `CREATE2` from the Keccak-512 hash of the init code. The Yul interpreter returns a hash of 64 bytes for `extcodehash` too.
 
 ### 0.3.1 (2026-11-13)
 

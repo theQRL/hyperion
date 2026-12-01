@@ -1,17 +1,23 @@
 contract C {
-    function f() public returns (bytes32) {
+    function f() public returns (bytes64) {
         // non-existent in tests
         return address(0).codehash;
     }
-    function g() public returns (bytes32) {
+    function g() public returns (bytes64) {
         // precompile
         return address(0x1).codehash;
     }
     function h() public returns (bool) {
         return address(this).codehash != 0;
     }
+    function i() public returns (bool, bool) {
+        // A code hash is a Keccak-512 hash: neither half of it is zero.
+        bytes64 hash = address(this).codehash;
+        return (bytes32(hash) != 0, bytes32(hash << 256) != 0);
+    }
 }
 // ----
 // f() -> 0x0
-// g() -> 0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a4700000000000000000000000000000000000000000000000000000000000000000
+// g() -> 0x0eab42de4c3ceb9235fc91acffe746b29c29a8c366b7c60e4e67c466f36a4304c00fa9caf9d87976ba469bcbe06713b435f091ef2769fb160cdab33d3670680e
 // h() -> true
+// i() -> true, true
