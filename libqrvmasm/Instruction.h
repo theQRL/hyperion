@@ -63,7 +63,7 @@ enum class Instruction: uint8_t
 	CLZ,				///< count leading zero bits of the word
 
 	KECCAK256 = 0x20,		///< compute KECCAK-256 hash, which is in the low 256 bits of the result
-	KECCAK512,			///< compute KECCAK-512 hash, which fills the word
+	KECCAK512 = 0x21,		///< compute KECCAK-512 hash, which fills the word
 
 	ADDRESS = 0x30,		///< get address of currently executing account
 	BALANCE,			///< get balance of the given account
