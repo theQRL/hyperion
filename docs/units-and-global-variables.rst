@@ -67,7 +67,7 @@ or are general-use utility functions.
 Block and Transaction Properties
 --------------------------------
 
-- ``blockhash(uint256 blockNumber) returns (bytes32)``: hash of the given block when ``blocknumber`` is one of the 256 most recent blocks; otherwise returns zero
+- ``blockhash(uint256 blockNumber) returns (bytes64)``: Keccak-512 hash of the given block when ``blocknumber`` is one of the 256 most recent blocks; otherwise returns zero
 - ``block.basefee`` (``uint256``): current block's base fee
 - ``block.chainid`` (``uint256``): current chain id
 - ``block.coinbase`` (``address payable``): current block miner's address
@@ -170,7 +170,7 @@ more details on error handling and when to use which function.
 ``revert(string memory reason)``
     abort execution and revert state changes, providing an explanatory string
 
-.. index:: keccak256, sha256, shake256, mldsa87verify, depositroot, xmssverify, addmod, mulmod, cryptography,
+.. index:: keccak256, keccak512, sha256, shake256, mldsa87verify, depositroot, xmssverify, addmod, mulmod, cryptography,
 
 .. _mathematical-and-cryptographic-functions:
 
@@ -191,6 +191,9 @@ Earlier releases used ``uint256`` parameters and return values.
 
 ``keccak256(bytes memory) returns (bytes32)``
     compute the Keccak-256 hash of the input
+
+``keccak512(bytes memory) returns (bytes64)``
+    compute the Keccak-512 hash of the input, with the ``KECCAK512`` opcode. This is the hash the chain uses for the code hash of an account and for block hashes, and the one the compiler derives the storage slots of mapping values and of dynamic array data with (see :ref:`Mappings and Dynamic Arrays <storage-hashed-encoding>`). It is the original Keccak with a 64-byte output, not SHA3-512, and costs twice as much gas as ``keccak256`` for the same input
 
 ``sha256(bytes memory) returns (bytes32)``
     compute the SHA-256 hash of the input
@@ -228,8 +231,8 @@ Members of Address Types
 ``<address>.code`` (``bytes memory``)
     code at the :ref:`address` (can be empty)
 
-``<address>.codehash`` (``bytes32``)
-    the codehash of the :ref:`address`
+``<address>.codehash`` (``bytes64``)
+    the codehash of the :ref:`address`, which is the Keccak-512 hash of its code
 
 ``<address payable>.transfer(uint amount)``
     send given amount of Planck to :ref:`address`, reverts on failure, forwards 2300 gas stipend, not adjustable

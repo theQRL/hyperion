@@ -1,0 +1,7 @@
+contract C {
+    function f() public view returns (bytes64) { return address(this).codehash; }
+    function g() public view returns (bytes32) { return bytes32(address(this).codehash); }
+    function h() public view returns (bytes32) { return address(this).codehash; }
+}
+// ----
+// TypeError 6359: (242-264): Return argument type bytes64 is not implicitly convertible to expected type (type of first return variable) bytes32.

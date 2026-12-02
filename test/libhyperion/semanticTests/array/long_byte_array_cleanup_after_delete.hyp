@@ -8,7 +8,7 @@ contract C {
     function getCanary() internal pure returns (Canary storage canary) {
         assembly {
             mstore(0, testArray.slot)
-            let testArrayDataArea := keccak256(0, 0x40)
+            let testArrayDataArea := keccak512(0, 0x40)
             // testArray's data area occupies 3 slots when filled. Canary goes right after
             canary.slot := add(testArrayDataArea, 3)
         }
@@ -22,9 +22,9 @@ contract C {
     function getArrayDataAreaSlot() public pure returns (uint slot) {
         assembly {
             mstore(0, testArray.slot)
-            slot := keccak256(0, 0x40)
+            slot := keccak512(0, 0x40)
         }
-        assert(slot == 0xad3228b676f7d3cd4284a5443f17f1962b36e491b30a40b2405849e597ba5fb5);
+        assert(slot == 0xa8620b2ebeca41fbc773bb837b5e724d6eb2de570d99858df0d7d97067fb8103b21757873b735097b35d3bea8fd1c359a9e8a63c1540c76c9784cf8d975e995c);
         return slot;
     }
 
@@ -64,8 +64,8 @@ contract C {
     }
 }
 // ----
-// getArrayDataAreaSlot() -> 0xad3228b676f7d3cd4284a5443f17f1962b36e491b30a40b2405849e597ba5fb5
-// getCanarySlot() -> 0xad3228b676f7d3cd4284a5443f17f1962b36e491b30a40b2405849e597ba5fb8
+// getArrayDataAreaSlot() -> 0xa8620b2ebeca41fbc773bb837b5e724d6eb2de570d99858df0d7d97067fb8103b21757873b735097b35d3bea8fd1c359a9e8a63c1540c76c9784cf8d975e995c
+// getCanarySlot() -> 0xa8620b2ebeca41fbc773bb837b5e724d6eb2de570d99858df0d7d97067fb8103b21757873b735097b35d3bea8fd1c359a9e8a63c1540c76c9784cf8d975e995f
 // checkSlots() -> 0, 0, 0, 0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff, 0
 // canaryValue() -> 0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
 // fillArray()

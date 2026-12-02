@@ -13,12 +13,11 @@ contract D {
 contract C {
     function test() public returns (uint256) {
         D d = new D();
-        bytes32 hash;
-        assembly { hash := extcodehash(d) }
-        assert(hash == keccak256(type(D).runtimeCode));
+        // The code hash of an account is the Keccak-512 hash of its code.
+        assert(address(d).codehash == keccak512(type(D).runtimeCode));
         return 42;
     }
 }
 // ----
 // test() -> 42
-// gas legacy: 116118
+// gas legacy: 116136

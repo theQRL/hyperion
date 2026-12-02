@@ -1350,6 +1350,7 @@ bool operationOutputCanPropagateStackInput(Instruction _instruction)
 	case Instruction::EQ:
 	case Instruction::ISZERO:
 	case Instruction::KECCAK256:
+	case Instruction::KECCAK512:
 	case Instruction::CALLDATALOAD:
 	case Instruction::BALANCE:
 	case Instruction::EXTCODESIZE:

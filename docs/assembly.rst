@@ -178,11 +178,13 @@ It is not possible to assign to the ``.slot`` or ``.offset`` part of a state var
 though.
 
 .. note::
-    Storage keys are 256 bits wide on the chain even though the word is 512 bits: ``sstore``
-    and ``sload`` use the low 256 bits of the slot, so a slot at or above ``2**256`` is the
-    same slot as ``slot mod 2**256``. Keep the slots you assign to ``.slot`` and the keys you
-    compute in assembly below ``2**256``. See :ref:`storage-key-width`. The same holds for the
-    slots of transient storage that ``tstore`` and ``tload`` take.
+    Storage keys are 512 bits wide on the chain, as the word is: ``sstore`` and ``sload`` use
+    all bits of the slot, so ``2**256 + 5`` is not the slot ``5``. See :ref:`storage-key-width`.
+    The same holds for the slots of transient storage that ``tstore`` and ``tload`` take.
+    The compiler places the values of mappings and the data of dynamic arrays with ``keccak512``,
+    over 64-byte words, so assembly that computes such a slot has to use ``keccak512`` too, and not
+    ``keccak256``: for a mapping at slot ``p`` and a value-type key ``k``, ``mstore(0, k)``,
+    ``mstore(0x40, p)`` and ``keccak512(0, 0x80)``.
 
 Local Hyperion variables are available for assignments, for example:
 

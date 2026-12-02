@@ -34,6 +34,7 @@
 
 #include <libqrvmasm/GasMeter.h>
 #include <libhyputil/Keccak256.h>
+#include <libhyputil/Keccak512.h>
 
 #include <limits>
 
@@ -63,18 +64,19 @@ void LoadResolver::visit(Expression& _e)
 			tryResolve(_e, StoreLoadLocation::Memory, funCall->arguments);
 		else if (funCall->functionName.name == m_loadFunctionName[static_cast<unsigned>(StoreLoadLocation::Storage)])
 			tryResolve(_e, StoreLoadLocation::Storage, funCall->arguments);
-		else if (!m_containsMSize && funCall->functionName.name == m_dialect.hashFunction({}))
+		else if (!m_containsMSize && isHashFunction(funCall->functionName.name))
 		{
+			YulString const function = funCall->functionName.name;
 			Identifier const* start = std::get_if<Identifier>(&funCall->arguments.at(0));
 			Identifier const* length = std::get_if<Identifier>(&funCall->arguments.at(1));
 			if (start && length)
-				if (auto const& value = keccakValue(start->name, length->name))
+				if (auto const& value = keccakValue(function, start->name, length->name))
 					if (inScope(*value))
 					{
 						_e = Identifier{debugDataOf(_e), *value};
 						return;
 					}
-			tryEvaluateKeccak(_e, funCall->arguments);
+			tryEvaluateKeccak(_e, function, funCall->arguments);
 		}
 	}
 }
@@ -103,9 +105,12 @@ void LoadResolver::tryResolve(
 
 void LoadResolver::tryEvaluateKeccak(
 	Expression& _e,
+	YulString _function,
 	std::vector<Expression> const& _arguments
 )
 {
+	// A Keccak-256 hash is in the low 256 bits of the word, a Keccak-512 hash fills it.
+	bool const fillsWord = _function == m_dialect.wordHashFunction({});
 	yulAssert(_arguments.size() == 2, "");
 	Identifier const* memoryKey = std::get_if<Identifier>(&_arguments.at(0));
 	Identifier const* length = std::get_if<Identifier>(&_arguments.at(1));
@@ -125,8 +130,8 @@ void LoadResolver::tryEvaluateKeccak(
 		Literal{
 			{},
 			LiteralKind::Number,
-			// a dummy 256-bit number to represent the Keccak256 hash.
-			YulString{std::numeric_limits<u256>::max().str()},
+			// a dummy number of the width of the hash to represent it.
+			YulString{(fillsWord ? std::numeric_limits<u512>::max() : u512(std::numeric_limits<u256>::max())).str()},
 			{}
 		}
 	);
@@ -151,7 +156,11 @@ void LoadResolver::tryEvaluateKeccak(
 			_e = Literal{
 				debugDataOf(_e),
 				LiteralKind::Number,
-				YulString{u256(keccak256(contentAsBytes)).str()},
+				YulString{(
+					fillsWord ?
+					u512(h512::Arith(keccak512(contentAsBytes))) :
+					u512(u256(keccak256(contentAsBytes)))
+				).str()},
 				m_dialect.defaultType
 			};
 		}

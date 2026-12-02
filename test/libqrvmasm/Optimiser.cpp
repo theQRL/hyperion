@@ -747,6 +747,111 @@ BOOST_AUTO_TEST_CASE(cse_keccak256_twice_same_content_noninterfering_store_in_be
 	BOOST_CHECK_EQUAL(1, count(output.begin(), output.end(), AssemblyItem(Instruction::KECCAK256)));
 }
 
+BOOST_AUTO_TEST_CASE(cse_empty_keccak512)
+{
+	// The hash fills the word: this is what go-qrl's crypto.Keccak512 gives for no input.
+	AssemblyItems input{
+		u256(0),
+		Instruction::DUP2,
+		Instruction::KECCAK512
+	};
+	checkCSE(input, {
+		u512("0x0eab42de4c3ceb9235fc91acffe746b29c29a8c366b7c60e4e67c466f36a4304c00fa9caf9d87976ba469bcbe06713b435f091ef2769fb160cdab33d3670680e")
+	});
+}
+
+BOOST_AUTO_TEST_CASE(cse_partial_keccak512)
+{
+	// The hash of the two bytes 0x12 0x34.
+	AssemblyItems input{
+		u512(0x1234) << (VMWordBits - 16),
+		u256(0),
+		Instruction::MSTORE,
+		u256(2),
+		u256(0),
+		Instruction::KECCAK512
+	};
+	checkCSE(input, {
+		u512(0x1234) << (VMWordBits - 16),
+		u256(0),
+		Instruction::MSTORE,
+		u512("0xfcee4d16a6200bc0c473482c88b8c64210ac0995d2d2a0343758a4c07689e067efbede8762fa541c6031233254bcb454b9e6ccdcf211b9610a59b1fa2d7b9d6d")
+	});
+}
+
+BOOST_AUTO_TEST_CASE(cse_keccak512_twice_same_location)
+{
+	// Keccak-512 twice from same dynamic location
+	AssemblyItems input{
+		Instruction::DUP2,
+		Instruction::DUP1,
+		Instruction::MSTORE,
+		u256(64),
+		Instruction::DUP2,
+		Instruction::KECCAK512,
+		u256(64),
+		Instruction::DUP3,
+		Instruction::KECCAK512
+	};
+	checkCSE(input, {
+		Instruction::DUP2,
+		Instruction::DUP1,
+		Instruction::MSTORE,
+		u256(64),
+		Instruction::DUP2,
+		Instruction::KECCAK512,
+		Instruction::DUP1
+	});
+}
+
+BOOST_AUTO_TEST_CASE(cse_keccak512_and_keccak256_same_location)
+{
+	// The Keccak-256 and the Keccak-512 hash of the same memory are two values: neither replaces
+	// the other.
+	AssemblyItems input{
+		Instruction::DUP2,
+		Instruction::DUP1,
+		Instruction::MSTORE,
+		u256(64),
+		Instruction::DUP2,
+		Instruction::KECCAK256,
+		u256(64),
+		Instruction::DUP3,
+		Instruction::KECCAK512
+	};
+	AssemblyItems output = CSE(input);
+	BOOST_CHECK_EQUAL(1, count(output.begin(), output.end(), AssemblyItem(Instruction::KECCAK256)));
+	BOOST_CHECK_EQUAL(1, count(output.begin(), output.end(), AssemblyItem(Instruction::KECCAK512)));
+}
+
+BOOST_AUTO_TEST_CASE(cse_keccak512_twice_same_content_dynamic_store_in_between)
+{
+	// Keccak-512 twice from different dynamic location but with same content,
+	// dynamic mstore in between, which forces us to re-calculate the hash
+	AssemblyItems input{
+		u256(0x80),
+		Instruction::DUP2,
+		Instruction::DUP2,
+		Instruction::MSTORE, // m[128] = DUP1
+		u256(VMWordBytes),
+		Instruction::DUP1,
+		Instruction::DUP3,
+		Instruction::KECCAK512, // keccak512(m[128..(128+VMWordBytes)])
+		u256(12),
+		Instruction::DUP5,
+		Instruction::DUP2,
+		Instruction::MSTORE, // m[12] = DUP1
+		Instruction::DUP12,
+		Instruction::DUP14,
+		Instruction::MSTORE, // destroys memory knowledge
+		Instruction::SWAP2,
+		Instruction::SWAP1,
+		Instruction::SWAP2,
+		Instruction::KECCAK512 // keccak512(m[12..(12+VMWordBytes)])
+	};
+	checkCSE(input, input);
+}
+
 BOOST_AUTO_TEST_CASE(cse_with_initially_known_stack)
 {
 	qrvmasm::KnownState state = createInitialState(AssemblyItems{

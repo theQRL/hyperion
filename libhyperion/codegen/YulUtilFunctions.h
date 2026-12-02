@@ -95,7 +95,6 @@ public:
 	std::string shiftRightFunction(size_t _numBits);
 	std::string shiftRightFunctionDynamic();
 	std::string shiftRightSignedFunctionDynamic();
-	std::string leftAlignHashOpcodeResultFunction();
 
 	/// @returns the name of a function that performs a left shift and subsequent cleanup
 	/// and, if needed, prior cleanup.
@@ -281,14 +280,6 @@ public:
 	/// given array and index
 	/// signature: (array, index) -> slot, offset
 	std::string storageArrayIndexAccessFunction(ArrayType const& _type);
-
-	/// @returns the name of a function that reverts with Panic(0x32) unless the slot range
-	/// [startSlot, endSlot) lies within the storage the chain addresses, below 2**StorageKeyBits,
-	/// and count, the index or length the range's offset was scaled by (0 if none), is below
-	/// 2**StorageKeyBits as well, since a larger one cannot address such a slot and the scaling
-	/// could have wrapped. See ArrayType::storageSlotsNeedRangeCheck() for where it is used.
-	/// signature: (count, startSlot, endSlot)
-	std::string storageRangeCheckFunction();
 
 	/// @returns the name of a function that returns the memory address for the
 	/// given array base ref and index.

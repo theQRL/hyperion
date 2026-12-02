@@ -131,9 +131,9 @@ u256 ExecutionFramework::gasPrice() const
 	return u256(QRVMHost::convertUintFromQRVMC(m_qrvmcHost->tx_context.tx_gas_price));
 }
 
-h256 ExecutionFramework::blockHash(u256 const& _number) const
+h512 ExecutionFramework::blockHash(u256 const& _number) const
 {
-	return h256(u256("0x3737373737373737373737373737373737373737373737373737373737373737") + _number);
+	return QRVMHost::blockHash(static_cast<int64_t>(_number));
 }
 
 u256 ExecutionFramework::blockNumber() const

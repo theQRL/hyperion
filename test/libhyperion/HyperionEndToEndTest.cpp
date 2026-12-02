@@ -1313,8 +1313,8 @@ BOOST_AUTO_TEST_CASE(blockhash)
 		contract C {
 			uint256 counter;
 			function g() public returns (bool) { counter++; return true; }
-			function f() public returns (bytes32[] memory r) {
-				r = new bytes32[](259);
+			function f() public returns (bytes64[] memory r) {
+				r = new bytes64[](259);
 				for (uint i = 0; i < 259; i++) {
 					unchecked {
 						r[i] = blockhash(uint256(block.number - 257 + i));
@@ -1328,15 +1328,15 @@ BOOST_AUTO_TEST_CASE(blockhash)
 	while (blockNumber() < u256(255))
 		ABI_CHECK(callContractFunction("g()"), encodeArgs(true));
 
-	std::vector<h256> hashes;
+	std::vector<h512> hashes;
 	// ``blockhash()`` is only valid for the last 256 blocks, otherwise zero
-	hashes.emplace_back(h256{});
+	hashes.emplace_back(h512{});
 	for (u256 i = blockNumber() - u256(255); i <= blockNumber(); i++)
 		hashes.emplace_back(blockHash(i));
 	// the current block hash is not yet known at execution time and therefore zero
-	hashes.emplace_back(h256{});
+	hashes.emplace_back(h512{});
 	// future block hashes are zero
-	hashes.emplace_back(h256{});
+	hashes.emplace_back(h512{});
 
 	ABI_CHECK(callContractFunction("f()"), encodeDyn(hashes));
 }
@@ -3797,7 +3797,7 @@ BOOST_AUTO_TEST_CASE(create2_address_prediction)
 		bytes const initcode = compileContract(sourceCode, "D") + encodeArgs(64);
 		compileAndRun(sourceCode, 0, "C");
 		h512 const predicted = keccak512(
-			asBytes("QRL-ADDR-v1") + bytes{0xff} + m_contractAddress.asBytes() + salt.asBytes() + keccak256(initcode).asBytes()
+			asBytes("QRL-ADDR-v1") + bytes{0xff} + m_contractAddress.asBytes() + salt.asBytes() + keccak512(initcode).asBytes()
 		);
 		callContractFunction("createDSalted(bytes64,uint512,address)", salt, 64, h512());
 		BOOST_CHECK(!m_transactionSuccessful);

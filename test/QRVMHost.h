@@ -48,6 +48,12 @@ class QRVMHost: public qrvmc::MockedHost
 public:
 	// Verbatim features of MockedHost.
 	using MockedHost::account_exists;
+	// A storage key is the whole 64-byte word, as in go-qrl: slots that differ in any bit, also
+	// above bit 255, are two entries, of storage and of transient storage (EIP-1153) alike.
+	using MockedHost::get_storage;
+	using MockedHost::set_storage;
+	using MockedHost::get_transient_storage;
+	using MockedHost::set_transient_storage;
 	using MockedHost::get_balance;
 	using MockedHost::get_code_size;
 	using MockedHost::get_code_hash;
@@ -55,19 +61,15 @@ public:
 	using MockedHost::get_tx_context;
 	using MockedHost::emit_log;
 	using MockedHost::access_account;
+	using MockedHost::access_storage;
 
 	// Modified features of MockedHost.
 	qrvmc::Result call(qrvmc_message const& _message) noexcept override;
 	qrvmc::bytes64 get_block_hash(int64_t number) const noexcept final;
-	/// Storage is keyed by the low StorageKeyBits bits of the slot, as go-qrl keys it, so a slot at
-	/// or above 2**StorageKeyBits aliases its low bits here as it does on the chain.
-	qrvmc::bytes64 get_storage(qrvmc::address const& _addr, qrvmc::bytes64 const& _key) const noexcept override;
-	qrvmc_storage_status set_storage(qrvmc::address const& _addr, qrvmc::bytes64 const& _key, qrvmc::bytes64 const& _value) noexcept override;
-	qrvmc_access_status access_storage(qrvmc::address const& _addr, qrvmc::bytes64 const& _key) noexcept override;
-	/// Transient storage (EIP-1153) is keyed as storage is. It is empty at the start of every transaction
-	/// and a call that does not succeed leaves it as it was, like the rest of the state.
-	qrvmc::bytes64 get_transient_storage(qrvmc::address const& _addr, qrvmc::bytes64 const& _key) const noexcept override;
-	void set_transient_storage(qrvmc::address const& _addr, qrvmc::bytes64 const& _key, qrvmc::bytes64 const& _value) noexcept override;
+	/// @returns the hash that get_block_hash() reports for one of the 256 most recent blocks. A
+	/// block hash is a Keccak-512 hash, as in go-qrl, so it fills the word: every byte is non-zero
+	/// here, and a test notices code that keeps only half of the hash.
+	static util::h512 blockHash(int64_t _number);
 
 	// Hyperion testing specific features.
 
@@ -107,8 +109,6 @@ public:
 	static qrvmc::address convertToQRVMC(Address const& _addr);
 	/// Preserve all 64 bytes of a QRVMC word, including log topics and storage values.
 	static util::h512 convertFromQRVMC(qrvmc::bytes64 const& _data);
-	/// Left-align a 32-byte hash or bytes32 value in a QRVMC word.
-	static qrvmc::bytes64 convertToQRVMC(util::h256 const& _data);
 	/// Convert a full-word unsigned integer, including account balances and call values.
 	static u512 convertUintFromQRVMC(qrvmc::bytes64 const& _data);
 	static qrvmc::bytes64 convertUintToQRVMC(u512 const& _value);

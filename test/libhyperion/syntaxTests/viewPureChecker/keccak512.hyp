@@ -1,0 +1,10 @@
+contract C {
+    // Pure as a builtin and in assembly: the hash depends on memory only.
+    function f(bytes memory data) public pure returns (bytes64) {
+        return keccak512(data);
+    }
+    function g() public pure returns (bytes64 r) {
+        assembly { r := keccak512(0, 0x40) }
+    }
+}
+// ----

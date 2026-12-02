@@ -25,19 +25,19 @@
         },
         "abi_decode_tuple_t_array$_t_uint512_$dyn_calldata_ptr":
         {
-          "entryPoint": 307,
+          "entryPoint": 339,
           "parameterSlots": 2,
           "returnSlots": 2
         },
         "abi_decode_tuple_t_uint512":
         {
-          "entryPoint": 284,
+          "entryPoint": 316,
           "parameterSlots": 2,
           "returnSlots": 1
         },
         "abi_decode_tuple_t_uint512_fromMemory":
         {
-          "entryPoint": 93,
+          "entryPoint": 125,
           "parameterSlots": 2,
           "returnSlots": 1
         },
@@ -48,7 +48,7 @@
         },
         "panic_error_0x32":
         {
-          "entryPoint": 418,
+          "entryPoint": 450,
           "parameterSlots": 0,
           "returnSlots": 0
         }

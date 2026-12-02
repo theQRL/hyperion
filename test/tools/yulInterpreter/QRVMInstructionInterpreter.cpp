@@ -30,6 +30,7 @@
 #include <libqrvmasm/SemanticInformation.h>
 
 #include <libhyputil/Keccak256.h>
+#include <libhyputil/Keccak512.h>
 #include <libhyputil/Numeric.h>
 #include <libhyputil/VMConstants.h>
 
@@ -44,6 +45,7 @@ using namespace hyperion::yul::test;
 using hyperion::util::h512;
 using hyperion::util::h256;
 using hyperion::util::keccak256;
+using hyperion::util::keccak512;
 
 namespace
 {
@@ -69,13 +71,6 @@ u512 readZeroExtended(bytes const& _data, u512 const& _offset)
 u512 rightAlignedHash(h256 const& _hash)
 {
 	return u512(h256::Arith(_hash));
-}
-
-/// Folds a slot of storage or transient storage to its low StorageKeyBits bits, which is how the
-/// chain keys both: a slot at or above 2**StorageKeyBits is the slot of its low bits.
-h512 storageKey(u512 const& _slot)
-{
-	return h512(_slot & ((u512(1) << StorageKeyBits) - 1));
 }
 
 u512 expWord(u512 _base, u512 _exponent)
@@ -239,6 +234,15 @@ u512 QRVMInstructionInterpreter::eval(
 		uint64_t size = uint64_t(arg[1] & uint64_t(-1));
 		return rightAlignedHash(keccak256(m_state.readMemory(offset, size)));
 	}
+	case Instruction::KECCAK512:
+	{
+		if (!accessMemory(arg[0], arg[1]))
+			return u512("0x1234cafe1234cafe1234cafe") + arg[0];
+		uint64_t offset = uint64_t(arg[0] & uint64_t(-1));
+		uint64_t size = uint64_t(arg[1] & uint64_t(-1));
+		// A Keccak-512 hash fills the word.
+		return h512::Arith(keccak512(m_state.readMemory(offset, size)));
+	}
 	case Instruction::ADDRESS:
 		return h512::Arith(m_state.address);
 	case Instruction::BALANCE:
@@ -285,7 +289,8 @@ u512 QRVMInstructionInterpreter::eval(
 	case Instruction::EXTCODESIZE:
 		return u512(h256::Arith(keccak256(h512(arg[0])))) & 0xffffff;
 	case Instruction::EXTCODEHASH:
-		return rightAlignedHash(keccak256(h512(arg[0] + 1)));
+		// A code hash is a Keccak-512 hash on the chain and fills the word.
+		return h512::Arith(keccak512(h512(arg[0] + 1).asBytes()));
 	case Instruction::EXTCODECOPY:
 		if (accessMemory(arg[1], arg[3]))
 			// TODO this way extcodecopy and codecopy do the same thing.
@@ -346,14 +351,14 @@ u512 QRVMInstructionInterpreter::eval(
 		m_state.memory[arg[0]] = uint8_t(arg[1] & 0xff);
 		return 0;
 	case Instruction::SLOAD:
-		return h512::Arith(m_state.storage[storageKey(arg[0])]);
+		return h512::Arith(m_state.storage[h512(arg[0])]);
 	case Instruction::SSTORE:
-		m_state.storage[storageKey(arg[0])] = h512(arg[1]);
+		m_state.storage[h512(arg[0])] = h512(arg[1]);
 		return 0;
 	case Instruction::TLOAD:
-		return h512::Arith(m_state.transientStorage[storageKey(arg[0])]);
+		return h512::Arith(m_state.transientStorage[h512(arg[0])]);
 	case Instruction::TSTORE:
-		m_state.transientStorage[storageKey(arg[0])] = h512(arg[1]);
+		m_state.transientStorage[h512(arg[0])] = h512(arg[1]);
 		return 0;
 	case Instruction::PC:
 		return 0x77;

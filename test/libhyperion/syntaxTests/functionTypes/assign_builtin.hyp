@@ -1,7 +1,7 @@
 contract C {
   function f() public {
-     function (uint) view returns (bytes32) _blockhash = blockhash;
+     function (uint) view returns (bytes64) _blockhash = blockhash;
   }
 }
 // ----
-// TypeError 9574: (42-103): Type function (uint256) view returns (bytes32) is not implicitly convertible to expected type function (uint512) view returns (bytes32). Special functions cannot be converted to function types.
+// TypeError 9574: (42-103): Type function (uint256) view returns (bytes64) is not implicitly convertible to expected type function (uint512) view returns (bytes64). Special functions cannot be converted to function types.

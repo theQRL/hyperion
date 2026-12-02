@@ -246,7 +246,7 @@ public:
 
 	u256 gasLimit() const;
 	u256 gasPrice() const;
-	util::h256 blockHash(u256 const& _blockNumber) const;
+	util::h512 blockHash(u256 const& _blockNumber) const;
 	u256 blockNumber() const;
 
 	template<typename Range>

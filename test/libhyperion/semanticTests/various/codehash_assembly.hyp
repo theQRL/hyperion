@@ -1,10 +1,10 @@
 contract C {
-    function f() public returns (bytes32 ret) {
+    function f() public returns (bytes64 ret) {
         assembly {
             ret := extcodehash(0)
         }
     }
-    function g() public returns (bytes32 ret) {
+    function g() public returns (bytes64 ret) {
         assembly {
             ret := extcodehash(1)
         }
@@ -14,8 +14,15 @@ contract C {
             ret := iszero(iszero(extcodehash(address())))
         }
     }
+    function i() public returns (bool ret) {
+        bytes64 hash = address(this).codehash;
+        assembly {
+            ret := eq(hash, extcodehash(address()))
+        }
+    }
 }
 // ----
 // f() -> 0
-// g() -> 0x00
+// g() -> 0x0eab42de4c3ceb9235fc91acffe746b29c29a8c366b7c60e4e67c466f36a4304c00fa9caf9d87976ba469bcbe06713b435f091ef2769fb160cdab33d3670680e
 // h() -> true
+// i() -> true

@@ -235,7 +235,8 @@ void CSECodeGenerator::addDependencies(Id _c)
 	if (expr.item && expr.item->type() == Operation && (
 		expr.item->instruction() == Instruction::SLOAD ||
 		expr.item->instruction() == Instruction::MLOAD ||
-		expr.item->instruction() == Instruction::KECCAK256
+		expr.item->instruction() == Instruction::KECCAK256 ||
+		expr.item->instruction() == Instruction::KECCAK512
 	))
 	{
 		// this loads an unknown value from storage or memory and thus, in addition to its
@@ -262,6 +263,7 @@ void CSECodeGenerator::addDependencies(Id _c)
 				knownToBeIndependent = m_expressionClasses.knownToBeDifferentByAtLeastVMWord(slot, slotToLoadFrom);
 				break;
 			case Instruction::KECCAK256:
+			case Instruction::KECCAK512:
 			{
 				Id length = expr.arguments.at(1);
 				AssemblyItem offsetInstr(Instruction::SUB, expr.item->location());

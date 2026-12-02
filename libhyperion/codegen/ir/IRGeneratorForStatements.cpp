@@ -45,6 +45,7 @@
 #include <libhyputil/XmssVerify.h>
 #include <libhyputil/StringUtils.h>
 #include <libhyputil/Keccak256.h>
+#include <libhyputil/Keccak512.h>
 #include <libhyputil/FunctionSelector.h>
 #include <libhyputil/Visitor.h>
 
@@ -1505,17 +1506,25 @@ void IRGeneratorForStatements::endVisit(FunctionCall const& _functionCall)
 		break;
 	}
 	case FunctionType::Kind::KECCAK256:
+	case FunctionType::Kind::KECCAK512:
 	{
 		hypAssert(arguments.size() == 1);
+		// The keccak256 result is a bytes32 and must be left-aligned in the VM word, where the keccak256
+		// builtin leaves it in the low 256 bits. The keccak512 result is a bytes64, and fills the word
+		// as the keccak512 builtin leaves it.
+		bool const fillsWord = functionType->kind() == FunctionType::Kind::KECCAK512;
 
 		ArrayType const* arrayType = TypeProvider::bytesMemory();
 
 		if (auto const* stringLiteral = dynamic_cast<StringLiteralType const*>(arguments.front()->annotation().type))
 		{
-			// Optimization: Compute keccak256 on string literals at compile-time.
-			// keccak256 result is bytes32, must be left-aligned in the VM word.
+			// Optimization: Compute the hash of string literals at compile-time.
 			define(_functionCall) <<
-				("0x" + keccak256(stringLiteral->value()).hex() + std::string((VMWordBytes - 32) * 2, '0')) <<
+				(
+					fillsWord ?
+					"0x" + keccak512(asBytes(stringLiteral->value())).hex() :
+					"0x" + keccak256(stringLiteral->value()).hex() + std::string((VMWordBytes - 32) * 2, '0')
+				) <<
 				"\n";
 		}
 		else
@@ -1524,13 +1533,16 @@ void IRGeneratorForStatements::endVisit(FunctionCall const& _functionCall)
 
 			std::string dataAreaFunction = m_utils.arrayDataAreaFunction(*arrayType);
 			std::string arrayLengthFunction = m_utils.arrayLengthFunction(*arrayType);
+			std::string const hash =
+				std::string(fillsWord ? "keccak512" : "keccak256") +
+				"(" +
+				dataAreaFunction + "(" + array.commaSeparatedList() + ")" +
+				", " +
+				arrayLengthFunction + "(" + array.commaSeparatedList() + ")" +
+				")";
 			define(_functionCall) <<
-				m_utils.shiftLeftFunction(VMWordBits - 256) <<
-				"(keccak256(" <<
-				(dataAreaFunction + "(" + array.commaSeparatedList() + ")") <<
-				", " <<
-				(arrayLengthFunction + "(" + array.commaSeparatedList() +")") <<
-				"))\n";
+				(fillsWord ? hash : m_utils.shiftLeftFunction(VMWordBits - 256) + "(" + hash + ")") <<
+				"\n";
 		}
 		break;
 	}
@@ -1640,11 +1652,8 @@ void IRGeneratorForStatements::endVisit(FunctionCall const& _functionCall)
 		std::string args;
 		for (size_t i = 0; i < arguments.size(); ++i)
 			args += (args.empty() ? "" : ", ") + expressionAsType(*arguments[i], *(parameterTypes[i]));
-		define(_functionCall) <<
-			(functionType->kind() == FunctionType::Kind::BlockHash ? m_utils.shiftLeftFunction(VMWordBits - 256) + "(" : "") <<
-			functions[functionType->kind()] << "(" << args << ")" <<
-			(functionType->kind() == FunctionType::Kind::BlockHash ? ")" : "") <<
-			"\n";
+		// BLOCKHASH pushes a Keccak-512 hash, which fills the word as the bytes64 result does.
+		define(_functionCall) << functions[functionType->kind()] << "(" << args << ")\n";
 		break;
 	}
 	case FunctionType::Kind::Creation:
@@ -1918,12 +1927,11 @@ void IRGeneratorForStatements::endVisit(MemberAccess const& _memberAccess)
 				")\n";
 		}
 		else if (member == "codehash")
+			// EXTCODEHASH pushes a Keccak-512 hash, which fills the word as the bytes64 result does.
 			define(_memberAccess) <<
-				m_utils.leftAlignHashOpcodeResultFunction() <<
-				"(" <<
 				"extcodehash(" <<
 				expressionAsType(_memberAccess.expression(), *TypeProvider::address()) <<
-				"))\n";
+				")\n";
 		else if (std::set<std::string>{"send", "transfer"}.count(member))
 		{
 			hypAssert(dynamic_cast<AddressType const&>(*_memberAccess.expression().annotation().type).stateMutability() == StateMutability::Payable);
@@ -2110,8 +2118,6 @@ void IRGeneratorForStatements::endVisit(MemberAccess const& _memberAccess)
 			std::string slot = m_context.newYulVariable();
 			appendCode() << "let " << slot << " := " <<
 				("add(" + expression.part("slot").name() + ", " + offsets.first.str() + ")\n");
-				if (StructType::memberSlotOffsetNeedsRangeCheck(offsets.first))
-					appendCode() << m_utils.storageRangeCheckFunction() << "(0, " << slot << ", add(" << slot << ", " << type(_memberAccess).storageSize() << "))\n";
 			setLValue(_memberAccess, IRLValue{
 				type(_memberAccess),
 				IRLValue::Storage{slot, offsets.second}

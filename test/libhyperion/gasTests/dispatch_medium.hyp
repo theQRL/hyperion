@@ -11,9 +11,9 @@ contract Medium {
 }
 // ----
 // creation:
-//   codeDepositCost: 371000
-//   executionCost: 224
-//   totalCost: 371224
+//   codeDepositCost: 267800
+//   executionCost: 175
+//   totalCost: 267975
 // external:
 //   a(): 2425
 //   b(uint512): infinite

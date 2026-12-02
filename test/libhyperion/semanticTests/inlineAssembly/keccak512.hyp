@@ -1,0 +1,41 @@
+// The expected hashes were computed with go-qrl's crypto.Keccak512.
+contract C {
+    function empty() external pure returns (bytes64 r) {
+        assembly { r := keccak512(0, 0) }
+    }
+    function abc() external pure returns (bytes64 r) {
+        assembly {
+            mstore(0, "abc")
+            r := keccak512(0, 3)
+        }
+    }
+    function word(uint x) external pure returns (bytes64 r) {
+        assembly {
+            mstore(0, x)
+            r := keccak512(0, 0x40)
+        }
+    }
+    function twoWords(uint x, uint y) external pure returns (bytes64 r) {
+        assembly {
+            mstore(0, x)
+            mstore(0x40, y)
+            r := keccak512(0, 0x80)
+        }
+    }
+    // keccak256 leaves its 32 bytes in the low half of the word, keccak512 fills the word.
+    function highHalves() external pure returns (uint of512, uint of256) {
+        assembly {
+            of512 := shr(256, keccak512(0, 0))
+            of256 := shr(256, keccak256(0, 0))
+        }
+    }
+}
+// ----
+// empty() -> 0x0eab42de4c3ceb9235fc91acffe746b29c29a8c366b7c60e4e67c466f36a4304c00fa9caf9d87976ba469bcbe06713b435f091ef2769fb160cdab33d3670680e
+// abc() -> 0x18587dc2ea106b9a1563e32b3312421ca164c7f1f07bc922a9c83d77cea3a1e5d0c69910739025372dc14ac9642629379540c17e2a65b19d77aa511a9d00bb96
+// word(uint512): 0 -> 0xa8620b2ebeca41fbc773bb837b5e724d6eb2de570d99858df0d7d97067fb8103b21757873b735097b35d3bea8fd1c359a9e8a63c1540c76c9784cf8d975e995c
+// word(uint512): 1 -> 0xf9f9eb9ec7d3702a99c3fc3b833198efecb2b9a79b8767a5be54677c7d792b475c53b915275dd885297f70c1b2786ecfdef744fe4f467412cf13578bdfcf2253
+// word(uint512): 4 -> 0x0da0326682c66f8a5661cb11b837454e7d5c62e5638d143462d25cefa4e981bc99cde12bf2f65747263dab4ebaa729bcfea052400e33e150c15a9f099ea364bd
+// twoWords(uint512,uint512): 1, 2 -> 0x77aafa8d70a17ea0d7750a83d1cfe09afac326e51efd1e1be0f9029b8d3456182e5faf118f0421bd8746b5285ab26088a6de23e1a395818122432f8c65209c4b
+// twoWords(uint512,uint512): 5, 0 -> 0xa571f9efb6de199d20facdc5021c2d81122647457eaff23e0fe883c86622a01c8dabc55f0e9184e84b5f3d312a064120bb049629d9361a57e31f2c20a4cc8c19
+// highHalves() -> 0x0eab42de4c3ceb9235fc91acffe746b29c29a8c366b7c60e4e67c466f36a4304, 0

@@ -277,7 +277,7 @@ void SymbolicState::prepareCryptoFunctions(std::vector<std::shared_ptr<SourceUni
 		if (source)
 			source->accept(cryptoFunctions);
 
-	// Preserve the five-member crypto tuple for sources without SHAKE256 calls.
+	// Preserve the five-member crypto tuple for sources without SHAKE256 and keccak512 calls.
 	std::map<std::string, SortPointer> functions{
 		{"keccak256", std::make_shared<smtutil::ArraySort>(
 			smt::smtSort(*TypeProvider::bytesStorage()),
@@ -337,6 +337,20 @@ void SymbolicState::prepareCryptoFunctions(std::vector<std::shared_ptr<SourceUni
 			std::make_shared<smtutil::TupleSort>(
 				"shake256_result_type",
 				std::vector<std::string>{"shake256_high", "shake256_low"},
+				std::vector<smtutil::SortPointer>{
+					smtSort(*TypeProvider::fixedBytes(32)),
+					smtSort(*TypeProvider::fixedBytes(32))
+				}
+			)
+		));
+
+	if (cryptoFunctions.functions.count("keccak512"))
+		// Likewise for the 64-byte result of keccak512, and likewise only for sources that call it.
+		functions.emplace("keccak512", std::make_shared<smtutil::ArraySort>(
+			smt::smtSort(*TypeProvider::bytesStorage()),
+			std::make_shared<smtutil::TupleSort>(
+				"keccak512_result_type",
+				std::vector<std::string>{"keccak512_high", "keccak512_low"},
 				std::vector<smtutil::SortPointer>{
 					smtSort(*TypeProvider::fixedBytes(32)),
 					smtSort(*TypeProvider::fixedBytes(32))

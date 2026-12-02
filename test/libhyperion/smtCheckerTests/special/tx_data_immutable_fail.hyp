@@ -1,5 +1,5 @@
 contract C {
-	bytes32 bhash;
+	bytes64 bhash;
 	address coin;
 	uint prevrandao;
 	uint glimit;

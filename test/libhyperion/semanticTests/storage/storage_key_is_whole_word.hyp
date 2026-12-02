@@ -1,0 +1,32 @@
+contract C {
+    uint guard; // slot 0
+    uint other; // slot 1
+
+    // The chain keys storage by all 512 bits of the slot, so 2**256 + 1 is not slot 1.
+    function writeHigh() public returns (uint, uint, uint r) {
+        assembly {
+            sstore(add(shl(256, 1), 1), 42)
+            r := sload(add(shl(256, 1), 1))
+        }
+        return (guard, other, r);
+    }
+    function readHigh() public returns (uint r, uint s) {
+        other = 7;
+        assembly {
+            r := sload(add(shl(256, 1), 1))
+            s := sload(add(shl(511, 1), 1))
+        }
+    }
+    // Transient storage is keyed the same way.
+    function transient() public returns (uint r, uint s) {
+        assembly {
+            tstore(add(shl(256, 1), 1), 42)
+            r := tload(1)
+            s := tload(add(shl(256, 1), 1))
+        }
+    }
+}
+// ----
+// writeHigh() -> 0, 0, 42
+// readHigh() -> 42, 0
+// transient() -> 0, 42

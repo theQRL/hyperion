@@ -25,6 +25,7 @@
 #include <libqrvmasm/KnownState.h>
 #include <libqrvmasm/AssemblyItem.h>
 #include <libhyputil/Keccak256.h>
+#include <libhyputil/Keccak512.h>
 #include <libhyputil/VMConstants.h>
 
 #include <functional>
@@ -104,7 +105,7 @@ KnownState::StoreOperation KnownState::feedItem(AssemblyItem const& _item, bool 
 	{
 		m_sequenceNumber += 2;
 		resetMemory();
-		resetKnownKeccak256Hashes();
+		resetKnownKeccakHashes();
 		resetStorage();
 		// Consume all arguments and place unknown return values on the stack.
 		m_stackElements.erase(
@@ -173,9 +174,10 @@ KnownState::StoreOperation KnownState::feedItem(AssemblyItem const& _item, bool 
 				);
 				break;
 			case Instruction::KECCAK256:
+			case Instruction::KECCAK512:
 				setStackElement(
 					m_stackHeight + static_cast<int>(_item.deposit()),
-					applyKeccak256(arguments.at(0), arguments.at(1), _item.location())
+					applyKeccak(_item.instruction(), arguments.at(0), arguments.at(1), _item.location())
 				);
 				break;
 			default:
@@ -188,7 +190,7 @@ KnownState::StoreOperation KnownState::feedItem(AssemblyItem const& _item, bool 
 				if (invMem)
 				{
 					resetMemory();
-					resetKnownKeccak256Hashes();
+					resetKnownKeccakHashes();
 				}
 				if (invStor)
 					resetStorage();
@@ -387,20 +389,26 @@ ExpressionClasses::Id KnownState::loadFromMemory(Id _slot, SourceLocation const&
 	return m_memoryContent[_slot] = m_expressionClasses->find(item, {_slot}, true, m_sequenceNumber);
 }
 
-KnownState::Id KnownState::applyKeccak256(
+KnownState::Id KnownState::applyKeccak(
+	Instruction _instruction,
 	Id _start,
 	Id _length,
 	SourceLocation const& _location
 )
 {
-	AssemblyItem keccak256Item(Instruction::KECCAK256, _location);
+	assertThrow(
+		_instruction == Instruction::KECCAK256 || _instruction == Instruction::KECCAK512,
+		OptimizerException,
+		"Not a hash instruction."
+	);
+	AssemblyItem keccakItem(_instruction, _location);
 	// Special logic if length is a short constant, otherwise we cannot tell.
 	u512 const* l = m_expressionClasses->knownConstant(_length);
 	// unknown or too large length
 	static constexpr unsigned maxKeccakFoldWords = 4;
 	static constexpr unsigned maxKeccakFoldBytes = maxKeccakFoldWords * VMWordBytes;
 	if (!l || *l > u512(maxKeccakFoldBytes))
-		return m_expressionClasses->find(keccak256Item, {_start, _length}, true, m_sequenceNumber);
+		return m_expressionClasses->find(keccakItem, {_start, _length}, true, m_sequenceNumber);
 	unsigned length = unsigned(*l);
 	std::vector<Id> arguments;
 	for (unsigned i = 0; i < length; i += VMWordBytes)
@@ -411,21 +419,26 @@ KnownState::Id KnownState::applyKeccak256(
 		);
 		arguments.push_back(loadFromMemory(slot, _location));
 	}
-	if (m_knownKeccak256Hashes.count({arguments, length}))
-		return m_knownKeccak256Hashes.at({arguments, length});
+	if (m_knownKeccakHashes.count({_instruction, arguments, length}))
+		return m_knownKeccakHashes.at({_instruction, arguments, length});
 	Id v;
-	// If all arguments are known constants, compute the Keccak-256 here
+	// If all arguments are known constants, compute the hash here
 	if (all_of(arguments.begin(), arguments.end(), [this](Id _a) { return !!m_expressionClasses->knownConstant(_a); }))
 	{
 		bytes data;
 		for (Id a: arguments)
 			data += toBigEndian(*m_expressionClasses->knownConstant(a));
 		data.resize(length);
-		v = m_expressionClasses->find(AssemblyItem(u512(u256(util::keccak256(data))), _location));
+		// A Keccak-256 hash is in the low 256 bits of the word, a Keccak-512 hash fills it.
+		u512 const hash =
+			_instruction == Instruction::KECCAK512 ?
+			u512(util::h512::Arith(util::keccak512(data))) :
+			u512(u256(util::keccak256(data)));
+		v = m_expressionClasses->find(AssemblyItem(hash, _location));
 	}
 	else
-		v = m_expressionClasses->find(keccak256Item, {_start, _length}, true, m_sequenceNumber);
-	return m_knownKeccak256Hashes[{arguments, length}] = v;
+		v = m_expressionClasses->find(keccakItem, {_start, _length}, true, m_sequenceNumber);
+	return m_knownKeccakHashes[{_instruction, arguments, length}] = v;
 }
 
 std::set<u256> KnownState::tagsInExpression(KnownState::Id _expressionId)

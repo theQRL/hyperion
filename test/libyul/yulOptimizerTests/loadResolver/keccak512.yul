@@ -1,0 +1,22 @@
+{
+    // The slot of the data of a dynamic array at slot 1: the hash of a known word is evaluated,
+    // to a literal that fills the word. go-qrl's crypto.Keccak512 gives the same two hashes:
+    // 0xf9f9eb9ec7d3702a99c3fc3b833198efecb2b9a79b8767a5be54677c7d792b475c53b915275dd885297f70c1b2786ecfdef744fe4f467412cf13578bdfcf2253
+    // 0x40f0a44b4452c44baf401b49411f861caac716ba87be7d6894757f1114fcec44a4d4a9f44bcab569fabc676e761fe9d097dd191d5d9c71d66250b3e867071553
+    mstore(0, 1)
+    let a := keccak512(0, 0x40)
+    sstore(a, 2)
+    // The same for a prefix of the word, here the 0x00 byte.
+    let b := keccak512(0, 1)
+    sstore(b, 3)
+}
+// ----
+// step: loadResolver
+//
+// {
+//     {
+//         mstore(0, 1)
+//         sstore(13092318623259414269203517502766759345080805245405670086623461725154029788304756709430677416249892409382564726005454663871151078427574923412492345070789203, 2)
+//         sstore(3401184140059526123225063008590074611850259181623919598433633458523912479681017251821160435913045189241964110301787812681800391985802292748052603731383635, 3)
+//     }
+// }

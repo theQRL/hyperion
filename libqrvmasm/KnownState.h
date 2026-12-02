@@ -51,6 +51,7 @@
 #include <libqrvmasm/SemanticInformation.h>
 
 #include <limits>
+#include <tuple>
 #include <utility>
 #include <vector>
 #include <map>
@@ -111,12 +112,12 @@ public:
 	void resetStorage() { m_storageContent.clear(); }
 	/// Resets any knowledge about memory.
 	void resetMemory() { m_memoryContent.clear(); }
-	/// Resets known Keccak-256 hashes
-	void resetKnownKeccak256Hashes() { m_knownKeccak256Hashes.clear(); }
+	/// Resets known Keccak-256 and Keccak-512 hashes
+	void resetKnownKeccakHashes() { m_knownKeccakHashes.clear(); }
 	/// Resets any knowledge about the current stack.
 	void resetStack() { m_stackElements.clear(); m_stackHeight = 0; }
 	/// Resets any knowledge.
-	void reset() { resetStorage(); resetMemory(); resetKnownKeccak256Hashes(); resetStack(); }
+	void reset() { resetStorage(); resetMemory(); resetKnownKeccakHashes(); resetStack(); }
 
 	unsigned sequenceNumber() const { return m_sequenceNumber; }
 
@@ -169,8 +170,9 @@ private:
 	StoreOperation storeInMemory(Id _slot, Id _value, langutil::SourceLocation const& _location);
 	/// Retrieves the current value at the given slot in memory or creates a new special mload class.
 	Id loadFromMemory(Id _slot, langutil::SourceLocation const& _location);
-	/// Finds or creates a new expression that applies the Keccak-256 hash function to the contents in memory.
-	Id applyKeccak256(Id _start, Id _length, langutil::SourceLocation const& _location);
+	/// Finds or creates a new expression that applies the hash function of @a _instruction, KECCAK256
+	/// or KECCAK512, to the contents in memory.
+	Id applyKeccak(Instruction _instruction, Id _start, Id _length, langutil::SourceLocation const& _location);
 
 	/// @returns a new or already used Id representing the given set of tags.
 	Id tagUnion(std::set<u256> _tags);
@@ -186,10 +188,10 @@ private:
 	/// Knowledge about memory content. Keys are memory addresses, note that the values overlap
 	/// and are not contained here if they are not completely known.
 	std::map<Id, Id> m_memoryContent;
-	/// Keeps record of all Keccak-256 hashes that are computed. The first parameter in the
-	/// std::pair corresponds to memory content and the second parameter corresponds to the length
-	/// that is accessed.
-	std::map<std::pair<std::vector<Id>, unsigned>, Id> m_knownKeccak256Hashes;
+	/// Keeps record of all Keccak-256 and Keccak-512 hashes that are computed. The first parameter
+	/// in the std::tuple is the instruction, KECCAK256 or KECCAK512, the second parameter corresponds
+	/// to memory content and the third parameter corresponds to the length that is accessed.
+	std::map<std::tuple<Instruction, std::vector<Id>, unsigned>, Id> m_knownKeccakHashes;
 	/// Structure containing the classes of equivalent expressions.
 	std::shared_ptr<ExpressionClasses> m_expressionClasses;
 	/// Container for unions of tags stored on the stack.

@@ -238,9 +238,9 @@ std::optional<YulString> DataFlowAnalyzer::memoryValue(YulString _key) const
 		return std::nullopt;
 }
 
-std::optional<YulString> DataFlowAnalyzer::keccakValue(YulString _start, YulString _length) const
+std::optional<YulString> DataFlowAnalyzer::keccakValue(YulString _function, YulString _start, YulString _length) const
 {
-	if (YulString const* value = valueOrNullptr(m_state.environment.keccak, std::make_pair(_start, _length)))
+	if (YulString const* value = valueOrNullptr(m_state.environment.keccak, std::make_tuple(_function, _start, _length)))
 		return *value;
 	else
 		return std::nullopt;
@@ -281,7 +281,7 @@ void DataFlowAnalyzer::handleAssignment(std::set<YulString> const& _variables, E
 			m_state.environment.memory.erase(name);
 			// assignment to slot contents denoted by "name"
 			cxx20::erase_if(m_state.environment.keccak, [&name](auto&& _item) {
-				return _item.first.first == name || _item.first.second == name || _item.second == name;
+				return std::get<1>(_item.first) == name || std::get<2>(_item.first) == name || _item.second == name;
 			});
 			cxx20::erase_if(m_state.environment.memory, mapTuple([&name](auto&& /* key */, auto&& value) { return value == name; }));
 		}
@@ -345,8 +345,8 @@ void DataFlowAnalyzer::clearValues(std::set<YulString> _variables)
 	cxx20::erase_if(m_state.environment.memory, eraseCondition);
 	cxx20::erase_if(m_state.environment.keccak, [&_variables](auto&& _item) {
 		return
-			_variables.count(_item.first.first) ||
-			_variables.count(_item.first.second) ||
+			_variables.count(std::get<1>(_item.first)) ||
+			_variables.count(std::get<2>(_item.first)) ||
 			_variables.count(_item.second);
 	});
 
@@ -449,13 +449,18 @@ std::optional<YulString> DataFlowAnalyzer::isSimpleLoad(
 	return {};
 }
 
-std::optional<std::pair<YulString, YulString>> DataFlowAnalyzer::isKeccak(Expression const& _expression) const
+bool DataFlowAnalyzer::isHashFunction(YulString _name) const
+{
+	return !_name.empty() && (_name == m_dialect.hashFunction({}) || _name == m_dialect.wordHashFunction({}));
+}
+
+std::optional<std::tuple<YulString, YulString, YulString>> DataFlowAnalyzer::isKeccak(Expression const& _expression) const
 {
 	if (FunctionCall const* funCall = std::get_if<FunctionCall>(&_expression))
-		if (funCall->functionName.name == m_dialect.hashFunction({}))
+		if (isHashFunction(funCall->functionName.name))
 			if (Identifier const* start = std::get_if<Identifier>(&funCall->arguments.at(0)))
 				if (Identifier const* length = std::get_if<Identifier>(&funCall->arguments.at(1)))
-					return std::make_pair(start->name, length->name);
+					return std::make_tuple(funCall->functionName.name, start->name, length->name);
 	return std::nullopt;
 }
 

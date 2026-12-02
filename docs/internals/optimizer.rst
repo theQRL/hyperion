@@ -121,7 +121,8 @@ realizes that the Keccak-256 hash can be evaluated at compile time. This only wo
 other instruction that modifies memory between the ``mstore`` and ``keccak256``. So if there is an
 instruction that writes to memory (or storage), then we need to erase the knowledge of the current
 memory (or storage). There is, however, an exception to this erasing, when we can easily see that
-the instruction doesn't write to a certain location.
+the instruction doesn't write to a certain location. Keccak-512 hashes, of ``KECCAK512`` and
+``keccak512``, are tracked and evaluated in the same way.
 
 For example,
 

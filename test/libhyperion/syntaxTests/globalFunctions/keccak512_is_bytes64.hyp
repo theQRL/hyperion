@@ -1,0 +1,11 @@
+contract C {
+    function f(bytes memory data) public pure returns (bytes64 a, bytes32 b, uint c) {
+        // The hash is 64 bytes: it converts to a uint512 and is cut to a bytes32 only explicitly.
+        a = keccak512(data);
+        b = bytes32(keccak512(data));
+        c = uint(keccak512(data));
+        b = keccak512(data);
+    }
+}
+// ----
+// TypeError 7407: (313-328): Type bytes64 is not implicitly convertible to expected type bytes32.

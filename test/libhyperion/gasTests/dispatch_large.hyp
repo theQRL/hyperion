@@ -24,9 +24,9 @@ contract Large {
 }
 // ----
 // creation:
-//   codeDepositCost: 914400
-//   executionCost: 491
-//   totalCost: 914891
+//   codeDepositCost: 633600
+//   executionCost: 353
+//   totalCost: 633953
 // external:
 //   a(): 2470
 //   b(uint512): infinite

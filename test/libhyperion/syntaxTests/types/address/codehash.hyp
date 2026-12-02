@@ -1,5 +1,5 @@
 contract C {
-    function f() public view returns (bytes32) {
+    function f() public view returns (bytes64) {
         return address(this).codehash;
     }
 }
