@@ -340,9 +340,11 @@ on ``call``.
 
 You can query the deployed code for any smart contract. Use ``.code`` to get the QRVM bytecode as a
 ``bytes memory``, which might be empty. Use ``.codehash`` to get the Keccak-512 hash of that code
-(as a ``bytes64``), which the chain keeps for every account. It is not ``keccak256(addr.code)``,
-which is a Keccak-256 hash of 32 bytes: a contract can compare a code hash with another code hash
-or with a constant, but it has no function that computes one from code.
+(as a ``bytes64``), which the chain keeps for every account. For an account that exists,
+``addr.codehash`` is equal to ``keccak512(addr.code)`` and cheaper, because the code is not copied
+to memory. For an account that does not exist, ``addr.codehash`` is zero, while
+``keccak512(addr.code)`` is the hash of empty code. It is not ``keccak256(addr.code)``, which is a
+Keccak-256 hash of 32 bytes.
 
 .. note::
     All contracts can be converted to ``address`` type, so it is possible to query the balance of the

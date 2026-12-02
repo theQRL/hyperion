@@ -272,10 +272,10 @@ contract creates other contracts in the meantime.
 The main use-case here is contracts that act as judges for off-chain interactions,
 which only need to be created if there is a dispute.
 
-Compute the predicted address off-chain, for example with go-qrl's
-``crypto.CreateAddress2``, and pass it to the contract if you want to check it.
-Hyperion's ``keccak256`` builtin returns a 32-byte digest and cannot perform the
-Keccak-512 address derivation.
+A contract can compute the predicted address itself with the ``keccak512`` builtin,
+as the following example does. Off-chain, go-qrl's ``crypto.CreateAddress2`` gives
+the same address. The ``keccak256`` builtin returns a 32-byte digest and has no part
+in the derivation.
 
 .. code-block:: hyperion
 
@@ -289,7 +289,21 @@ Keccak-512 address derivation.
     }
 
     contract C {
-        function createDSalted(bytes64 salt, uint arg, address predictedAddress) public {
+        function createDSalted(bytes64 salt, uint arg) public {
+            // This complicated expression just tells you how the address
+            // can be pre-computed. It is just there for illustration.
+            // You actually only need ``new D{salt: salt}(arg)``.
+            address predictedAddress = address(keccak512(abi.encodePacked(
+                "QRL-ADDR-v1",
+                bytes1(0xff),
+                address(this),
+                salt,
+                keccak512(abi.encodePacked(
+                    type(D).creationCode,
+                    abi.encode(arg)
+                ))
+            )));
+
             D d = new D{salt: salt}(arg);
             require(address(d) == predictedAddress);
         }

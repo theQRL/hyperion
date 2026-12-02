@@ -889,7 +889,7 @@ the ``dup`` and ``swap`` instructions as well as ``jump`` instructions, labels a
 +-------------------------+-----+---+-----------------------------------------------------------------+
 | create2(v, p, n, s)     |     | C | create new contract with code mem[p...(p+n)) at address         |
 |                         |     |   | keccak512("QRL-ADDR-v1" . 0xff . this . s . h), where           |
-|                         |     |   | h = keccak256(mem[p...(p+n)))                                   |
+|                         |     |   | h = keccak512(mem[p...(p+n)))                                   |
 |                         |     |   | and send v planck and return the new address, where ``0xff`` is |
 |                         |     |   | a 1 byte value, ``this`` is the current contract's address      |
 |                         |     |   | as a 64 byte value and ``s`` is a big-endian 512-bit value;     |
@@ -966,7 +966,8 @@ the ``dup`` and ``swap`` instructions as well as ``jump`` instructions, labels a
   Hyperion. ``keccak512`` returns such a hash too, of the given range of memory, and its result can
   be assigned to a ``bytes64`` variable as it is. It costs 60 gas and 12 gas for each 64-byte word
   hashed, twice what ``keccak256`` costs. The compiler computes the storage slot of a mapping value
-  as ``keccak512`` of the 64-byte key followed by the 64-byte slot of the mapping, and the first
+  as ``keccak512`` of the key followed by the 64-byte slot of the mapping, where a key of a value
+  type is padded to 64 bytes and a ``string`` or ``bytes`` key is its unpadded data, and the first
   slot of the data of a dynamic array as ``keccak512`` of the 64-byte slot of the array (see
   :ref:`Mappings and Dynamic Arrays <storage-hashed-encoding>`), so assembly that locates such
   data has to use ``keccak512`` as well.
