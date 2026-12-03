@@ -18,11 +18,6 @@ Apart from exceptional cases, only the latest version receives
 Furthermore, breaking changes, as well as new features, are introduced regularly.
 We currently use a 0.y.z version number `to indicate this fast pace of change <https://semver.org/#spec-item-4>`_.
 
-.. warning::
-
-  Hyperion recently released the 0.8.x version that introduced a lot of breaking changes.
-  Make sure you read :doc:`the full list <080-breaking-changes>`.
-
 Ideas for improving Hyperion or this documentation are always welcome,
 read our :doc:`contributors guide <contributing>` for more details.
 
@@ -146,10 +141,6 @@ Contents
 
    security-considerations.rst
    bugs.rst
-   050-breaking-changes.rst
-   060-breaking-changes.rst
-   070-breaking-changes.rst
-   080-breaking-changes.rst
 
 .. toctree::
    :maxdepth: 2

@@ -738,7 +738,7 @@ We will use a destructuring notation for the AST nodes.
 .. _opcodes:
 
 QRVM Dialect
------------
+------------
 
 The default dialect of Yul currently is the QRVM dialect for the currently selected version of the QRVM.
 The only type available in this dialect
@@ -1315,7 +1315,7 @@ available in the :ref:`optimizer docs <optimizer-steps>`.
 .. _sqrctf1yul:
 
 Complete SQRCTF1 Example
-======================
+========================
 
 .. code-block:: yul
 

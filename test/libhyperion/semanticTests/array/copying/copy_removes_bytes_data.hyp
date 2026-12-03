@@ -7,9 +7,9 @@ contract c {
 }
 // ----
 // set(): 1, 2, 3, 4, 5 -> true
-// gas irOptimized: 177376
-// gas legacy: 178594
-// gas legacyOptimized: 177550
+// gas irOptimized: 178016
+// gas legacy: 178630
+// gas legacyOptimized: 178227
 // storageEmpty -> 0
 // reset() -> true
 // storageEmpty -> 1

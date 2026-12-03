@@ -14,9 +14,9 @@ contract C {
 }
 // ----
 // constructor() ->
-// gas irOptimized: 173273
-// gas legacy: 270949
-// gas legacyOptimized: 153670
+// gas irOptimized: 188071
+// gas legacy: 258835
+// gas legacyOptimized: 164175
 // initCode() -> 0x40, 0
 // f() -> true
 // g() -> 0

@@ -64,5 +64,6 @@ contract C {
 // compileViaYul: also
 // ----
 // constructor() ->
-// gas legacy: 635982
-// gas legacyOptimized: 345026
+// gas irOptimized: 357892
+// gas legacy: 628620
+// gas legacyOptimized: 377278

@@ -404,6 +404,7 @@ However, you can specifically annotate an assembly block to indicate that it in 
 model as follows:
 
 .. code-block:: hyperion
+    :force:
 
     assembly ("memory-safe") {
         ...
@@ -457,6 +458,7 @@ Note that not only memory operations in inline assembly itself can be memory-uns
 Hyperion variables of reference type in memory. For example the following is not memory-safe:
 
 .. code-block:: hyperion
+    :force:
 
     bytes memory x;
     assembly {
@@ -476,6 +478,7 @@ In case you are developing a library that is meant to be compatible across multi
 of Hyperion, you can use a special comment to annotate an assembly block as memory-safe:
 
 .. code-block:: hyperion
+    :force:
 
     /// @hyperion memory-safe-assembly
     assembly {

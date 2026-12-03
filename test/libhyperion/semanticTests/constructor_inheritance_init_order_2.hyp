@@ -9,7 +9,7 @@ contract B is A {
 }
 // ----
 // constructor() ->
-// gas irOptimized: 119640
+// gas irOptimized: 120048
 // gas legacy: 133980
-// gas legacyOptimized: 115341
+// gas legacyOptimized: 115758
 // y() -> 42

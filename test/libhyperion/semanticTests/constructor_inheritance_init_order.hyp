@@ -15,5 +15,5 @@ contract B is A {
 // compileViaYulReason: State variable initialization order differs between pipelines; see docs/ir-breaking-changes.rst.
 // ----
 // constructor() ->
-// gas irOptimized: 119640
+// gas irOptimized: 120048
 // y() -> 42

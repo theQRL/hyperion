@@ -28,7 +28,7 @@ ROOT_PATH = os.path.dirname(os.path.realpath(__file__))
 sys.path.insert(0, os.path.join(ROOT_PATH, 'ext'))
 
 def setup(sphinx):
-    sphinx.add_lexer('Hyperion', SolidityLexer)
+    sphinx.add_lexer('hyperion', SolidityLexer)
     sphinx.add_lexer('Yul', YulLexer)
 
     sphinx.add_css_file('css/fonts.css')
@@ -115,7 +115,7 @@ exclude_patterns = ['_build', 'contracts', 'types', 'examples', 'grammar']
 # The name of the Pygments (syntax highlighting) style to use.
 pygments_style = 'sphinx'
 
-highlight_language = 'Hyperion'
+highlight_language = 'hyperion'
 
 # A list of ignored prefixes for module index sorting.
 #modindex_common_prefix = []

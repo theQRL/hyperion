@@ -50,8 +50,8 @@ contract C {
 // QRVMVersion: >=zond
 // ----
 // copyExternalStorageArraysOfFunctionType() -> true
-// gas irOptimized: 104265
-// gas legacy: 107827
-// gas legacyOptimized: 102146
+// gas irOptimized: 176319
+// gas legacy: 181169
+// gas legacyOptimized: 176559
 // copyInternalArrayOfFunctionType() -> true
 // gas legacy: 104178

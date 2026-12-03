@@ -22,9 +22,9 @@ contract C {
 }
 // ----
 // constructor(), 1 quanta ->
-// gas irOptimized: 262355
-// gas legacy: 393843
-// gas legacyOptimized: 292862
+// gas irOptimized: 260687
+// gas legacy: 389073
+// gas legacyOptimized: 278036
 // f(uint512): 0 -> FAILURE
 // f(uint512): 1 -> FAILURE
 // f(uint512): 2 -> FAILURE

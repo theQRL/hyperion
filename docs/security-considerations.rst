@@ -141,7 +141,7 @@ Still, such functions may be called by other contracts as part of on-chain opera
 Please be explicit about such cases in the documentation of your contracts.
 
 Sending and Receiving Quanta
-===========================
+============================
 
 - Neither contracts nor "external accounts" are currently able to prevent someone from sending them Quanta.
   Contracts can react on and reject a regular transfer, but there are ways to move Quanta without creating a message call.
@@ -400,7 +400,7 @@ and simply represent extra suggestions and optional information
 that the compiler thinks might be useful to the user.
 
 Restrict the Amount of Quanta
-============================
+=============================
 
 Restrict the amount of Quanta (or other tokens) that can be stored in a smart contract.
 If your source code, the compiler or the platform has a bug, these funds may be lost.

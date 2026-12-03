@@ -19,4 +19,4 @@ contract c {
 // test() -> 0xffffffff, 0x0a00090008000700060005000400030002000100, 0
 // gas irOptimized: 100980
 // gas legacy: 144681
-// gas legacyOptimized: 141096
+// gas legacyOptimized: 122895

@@ -23,3 +23,4 @@ contract C {
 }
 // ----
 // test() -> FAILURE
+// gas irOptimized: 98437879

@@ -35,10 +35,10 @@ contract D {
 // f() -> 0x1 # This should work, next should throw #
 // gas legacy: 125590
 // fview() -> FAILURE
-// gas irOptimized: 98438588
+// gas irOptimized: 98438641
 // gas legacy: 98439139
-// gas legacyOptimized: 98438580
+// gas legacyOptimized: 98438683
 // fpure() -> FAILURE
-// gas irOptimized: 98438589
+// gas irOptimized: 98438641
 // gas legacy: 98439140
-// gas legacyOptimized: 98438580
+// gas legacyOptimized: 98438683

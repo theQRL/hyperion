@@ -74,9 +74,9 @@ contract FixedFeeRegistrar is Registrar {
 }
 // ----
 // constructor()
-// gas irOptimized: 384610
-// gas legacy: 826281
-// gas legacyOptimized: 476928
+// gas irOptimized: 365632
+// gas legacy: 814179
+// gas legacyOptimized: 457486
 // reserve(string), 69 quanta: 0x20, 3, "abc" -> FAILURE, hex"df75fb3b", 0x41
 // gas irOptimized: 45967
 // gas legacy: 46842

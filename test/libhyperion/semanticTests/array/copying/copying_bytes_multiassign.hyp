@@ -18,9 +18,9 @@ contract sender {
 }
 // ----
 // (): 7 ->
-// gas irOptimized: 110831
-// gas legacy: 111516
-// gas legacyOptimized: 111065
+// gas irOptimized: 110959
+// gas legacy: 111624
+// gas legacyOptimized: 111302
 // val() -> 0
 // forward(bool): true -> true
 // val() -> 0x80

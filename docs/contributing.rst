@@ -250,7 +250,7 @@ checks these annotations and rejects gates that exclude Zond. The native test
 runner reports environment exclusions as skipped, rather than passed.
 
 Local builds and releases
-~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~
 
 For local CI-style native builds, use ``bash scripts/ci/build.sh`` followed by
 ``bash scripts/ci/hyptest_all.sh`` after installing dependencies and a compatible

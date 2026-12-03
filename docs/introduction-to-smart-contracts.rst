@@ -321,9 +321,9 @@ likely it will be.
 
 .. index:: !qrvm, ! quantum resistant virtual machine
 
-****************************
+*************************************
 The Quantum Resistant Virtual Machine
-****************************
+*************************************
 
 Overview
 ========

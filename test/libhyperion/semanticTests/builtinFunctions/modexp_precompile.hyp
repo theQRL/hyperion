@@ -65,9 +65,24 @@ contract C {
 // shortInput() -> true, 0x80, 1, hex"00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
 // lengths(uint256,uint256,uint256): 1024, 0, 0 -> true, 0x80, 0
 // lengths(uint256,uint256,uint256): 1025, 0, 0 -> false, 0x80, 0
+// gas irOptimized: 322834
+// gas legacy: 324568
+// gas legacyOptimized: 323362
 // lengths(uint256,uint256,uint256): 0, 1024, 0 -> true, 0x80, 0
+// gas irOptimized: 276774
+// gas legacy: 278508
+// gas legacyOptimized: 277302
 // lengths(uint256,uint256,uint256): 0, 1025, 0 -> false, 0x80, 0
+// gas irOptimized: 322834
+// gas legacy: 324568
+// gas legacyOptimized: 323362
 // lengths(uint256,uint256,uint256): 0, 0, 1025 -> false, 0x80, 0
+// gas irOptimized: 322834
+// gas legacy: 324568
+// gas legacyOptimized: 323362
 // lengths(uint256,uint256,uint256): 0x010000000000000000, 0, 0 -> false, 0x80, 0
+// gas irOptimized: 322822
+// gas legacy: 324556
+// gas legacyOptimized: 323350
 // belowMinimumGas() -> false, 0x80, 0
 // minimumGas() -> true, 0x80, 1, hex"05000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"

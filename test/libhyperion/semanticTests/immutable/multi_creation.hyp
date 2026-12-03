@@ -27,8 +27,8 @@ contract C {
 }
 // ----
 // f() -> 3, 7, 5
-// gas irOptimized: 124021
+// gas irOptimized: 137550
 // gas legacy: 162125
-// gas legacyOptimized: 123971
+// gas legacyOptimized: 137538
 // x() -> 7
 // y() -> 5

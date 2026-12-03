@@ -8,9 +8,9 @@ contract C {
 }
 // ----
 // constructor(): 1, 2, 3 ->
-// gas irOptimized: 139656
+// gas irOptimized: 126018
 // gas legacy: 197122
-// gas legacyOptimized: 150462
+// gas legacyOptimized: 140718
 // a(uint512): 0 -> 1
 // a(uint512): 1 -> 2
 // a(uint512): 2 -> 3

@@ -58,10 +58,10 @@ contract C {
 }
 // ----
 // test_bytes() ->
-// gas irOptimized: 321332
-// gas legacy: 726058
-// gas legacyOptimized: 269317
+// gas irOptimized: 536767
+// gas legacy: 475926
+// gas legacyOptimized: 450624
 // test_uint256() ->
-// gas irOptimized: 447646
-// gas legacy: 713802
-// gas legacyOptimized: 365410
+// gas irOptimized: 795072
+// gas legacy: 701418
+// gas legacyOptimized: 658943

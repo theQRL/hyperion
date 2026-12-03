@@ -17,11 +17,11 @@ contract C {
 // gas legacy: 105722
 // gas legacyOptimized: 103508
 // set_get_length(uint256): 0xFF -> 0
-// gas irOptimized: 815997
-// gas legacy: 815828
-// gas legacyOptimized: 784467
+// gas irOptimized: 824106
+// gas legacy: 831128
+// gas legacyOptimized: 805362
 // set_get_length(uint256): 0xFFF -> 0
-// gas irOptimized: 12746889
-// gas legacy: 12735200
-// gas legacyOptimized: 12239199
+// gas irOptimized: 12874038
+// gas legacy: 12980900
+// gas legacyOptimized: 12571134
 // set_get_length(uint256): 0xFFFF -> FAILURE # Out-of-gas #

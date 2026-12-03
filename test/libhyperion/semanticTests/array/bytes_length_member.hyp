@@ -13,7 +13,7 @@ contract c {
 // ----
 // getLength() -> 0
 // set(): 1, 2 -> true
-// gas irOptimized: 110393
-// gas legacy: 111208
-// gas legacyOptimized: 110576
+// gas irOptimized: 110681
+// gas legacy: 111244
+// gas legacyOptimized: 110869
 // getLength() -> 0x84

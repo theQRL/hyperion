@@ -23,6 +23,6 @@ contract C {
 // QRVMVersion: >=zond
 // ----
 // f() ->
-// gas irOptimized: 112969
-// gas legacy: 113331
-// gas legacyOptimized: 112580
+// gas irOptimized: 157295
+// gas legacy: 157390
+// gas legacyOptimized: 157071

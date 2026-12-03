@@ -8,7 +8,7 @@ contract C {
 }
 // ----
 // constructor(): 42 ->
-// gas irOptimized: 145578
-// gas legacy: 196959
-// gas legacyOptimized: 137877
+// gas irOptimized: 153857
+// gas legacy: 184821
+// gas legacyOptimized: 142738
 // s() -> 0x40, 0

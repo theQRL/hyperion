@@ -31,9 +31,9 @@ contract test {
 //
 // ----
 // constructor()
-// gas irOptimized: 405832
-// gas legacy: 1035619
-// gas legacyOptimized: 522722
+// gas irOptimized: 457595
+// gas legacy: 1045555
+// gas legacyOptimized: 605616
 // encode_inline_asm(bytes): 0x20, 0 -> FAILURE, hex"df75fb3b", 0x41
 // encode_inline_asm(bytes): 0x20, 1, "f" -> FAILURE, hex"df75fb3b", 0x41
 // encode_inline_asm(bytes): 0x20, 2, "fo" -> FAILURE, hex"df75fb3b", 0x41
@@ -49,10 +49,10 @@ contract test {
 // encode_no_asm(bytes): 0x20, 5, "fooba" -> FAILURE, hex"df75fb3b", 0x41
 // encode_no_asm(bytes): 0x20, 6, "foobar" -> FAILURE, hex"df75fb3b", 0x41
 // encode_inline_asm_large()
-// gas irOptimized: 1322025
-// gas legacy: 1578625
-// gas legacyOptimized: 1132031
+// gas irOptimized: 1449619
+// gas legacy: 1584625
+// gas legacyOptimized: 1295625
 // encode_no_asm_large()
-// gas irOptimized: 3206081
-// gas legacy: 4833669
-// gas legacyOptimized: 2823075
+// gas irOptimized: 3889675
+// gas legacy: 4839669
+// gas legacyOptimized: 3756669

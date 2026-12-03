@@ -21,4 +21,4 @@ contract A {
 // same_salt() -> true
 // gas irOptimized: 98438895
 // gas legacy: 98439112
-// gas legacyOptimized: 98438967
+// gas legacyOptimized: 98438970

@@ -28,9 +28,9 @@ contract C {
 // compileViaYul: also
 // ----
 // constructor() ->
-// gas irOptimized: 443406
-// gas legacy: 768722
-// gas legacyOptimized: 482382
+// gas irOptimized: 455963
+// gas legacy: 712537
+// gas legacyOptimized: 497897
 // h() -> 0x40, 0x40, 0x00
 // ~ emit ev(uint512[],uint512): 0x80, 0x21, 0x02, 0x00, 0x00
 // g() -> 0x40, 0x40, 0

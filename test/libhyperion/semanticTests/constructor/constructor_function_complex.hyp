@@ -19,4 +19,4 @@ contract C {
 // QRVMVersion: >=zond
 // ----
 // f() -> 16
-// gas legacy: 117693
+// gas legacy: 102028

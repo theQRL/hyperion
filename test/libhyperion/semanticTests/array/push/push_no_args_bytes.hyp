@@ -21,9 +21,9 @@ contract C {
 // ----
 // l() -> 0
 // g(uint512): 70 ->
-// gas irOptimized: 180849
-// gas legacy: 151275
-// gas legacyOptimized: 175005
+// gas irOptimized: 161327
+// gas legacy: 151521
+// gas legacyOptimized: 151341
 // l() -> 70
 // a(uint512): 69 -> left(69)
 // f() ->

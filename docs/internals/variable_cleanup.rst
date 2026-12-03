@@ -1,6 +1,6 @@
-.. _variable-cleanup:
-
 .. index: variable cleanup
+
+.. _variable-cleanup:
 
 *********************
 Cleaning Up Variables

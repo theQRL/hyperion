@@ -22,6 +22,6 @@ contract C {
 // compileViaYul: also
 // ----
 // f() -> true, false
-// gas irOptimized: 299724
-// gas legacy: 304728
-// gas legacyOptimized: 295282
+// gas irOptimized: 244386
+// gas legacy: 247791
+// gas legacyOptimized: 243121

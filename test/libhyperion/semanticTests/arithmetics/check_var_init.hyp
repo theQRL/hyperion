@@ -16,4 +16,4 @@ contract D {
 // ----
 // f() -> FAILURE, hex"df75fb3b", 0x11
 // g(), 100 planck -> 1
-// gas legacy: 100797
+// gas legacy: 100771

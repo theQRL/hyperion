@@ -19,4 +19,4 @@ contract C {
 // f(), 2000 quanta -> true
 // gas irOptimized: 119441
 // gas legacy: 123221
-// gas legacyOptimized: 122490
+// gas legacyOptimized: 123090

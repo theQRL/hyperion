@@ -153,12 +153,12 @@ contract C {
 // compileViaYul: also
 // ----
 // run(bool): false -> true, true, false
-// gas ir: 1581841
-// gas irOptimized: 1578600
-// gas legacy: 1578427
-// gas legacyOptimized: 1575060
+// gas ir: 1569867
+// gas irOptimized: 1568859
+// gas legacy: 1565193
+// gas legacyOptimized: 1563092
 // run(bool): true -> false, false, false
-// gas ir: 1568963
-// gas irOptimized: 1565076
-// gas legacy: 1564872
-// gas legacyOptimized: 1561515
+// gas ir: 1556988
+// gas irOptimized: 1555336
+// gas legacy: 1551638
+// gas legacyOptimized: 1549547

@@ -38,6 +38,10 @@ contract C {
 }
 // ----
 // testRuntime() -> FAILURE
+// gas irOptimized: 98438387
 // gas legacy: 98438373
+// gas legacyOptimized: 98438372
 // testCreation() -> FAILURE
+// gas irOptimized: 98438389
 // gas legacy: 98438372
+// gas legacyOptimized: 98438372

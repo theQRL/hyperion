@@ -15,7 +15,7 @@ contract C {
 }
 // ----
 // constructor() ->
-// gas irOptimized: 165386
-// gas legacy: 289252
-// gas legacyOptimized: 171615
+// gas irOptimized: 173859
+// gas legacy: 270870
+// gas legacyOptimized: 185453
 // deposit(bytes32), 18 planck: 0x1234 -> FAILURE

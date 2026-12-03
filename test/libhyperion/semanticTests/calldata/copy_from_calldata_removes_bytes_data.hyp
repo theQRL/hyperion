@@ -7,9 +7,9 @@ contract c {
 }
 // ----
 // (): 1, 2, 3, 4, 5 ->
-// gas irOptimized: 155130
-// gas legacy: 156113
-// gas legacyOptimized: 155295
+// gas irOptimized: 155770
+// gas legacy: 156149
+// gas legacyOptimized: 155972
 // checkIfDataIsEmpty() -> false
 // sendMessage() -> true, 0x80, 0
 // checkIfDataIsEmpty() -> true
