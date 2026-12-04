@@ -3,7 +3,7 @@ contract C {
     uint constant PUBKEY_LENGTH = 2592;
     uint constant WITHDRAWAL_RECIPIENT_LENGTH = 64;
     uint constant AMOUNT_LENGTH = 8;
-    uint constant RANDAO_COMMITMENT_LENGTH = 32;
+    uint constant RANDAO_COMMITMENT_LENGTH = 64;
     uint constant SIGNATURE_LENGTH = 4627;
 
     function pattern(uint length, uint8 offset) internal pure returns (bytes memory b) {
@@ -73,20 +73,20 @@ contract C {
 // ====
 // compileViaYul: also
 // ----
-// zero() -> 0xbcb6ecde083205e1b9fcc36d10c8bb58f5a44140ee59a5e005d4b341420f008b0000000000000000000000000000000000000000000000000000000000000000
-// patterned() -> 0xf03581650f8417b532c9de4954cc01b41aa38e9a2d605d640e92ae9893b5286b0000000000000000000000000000000000000000000000000000000000000000
-// gas irOptimized: 1404864
-// gas legacy: 2445815
-// gas legacyOptimized: 1610050
-// shortCommitment() -> 0x9c7617bb37abd587ee1dcf2c4dc83c53d7efc53c99b7794cade4e07656f185590000000000000000000000000000000000000000000000000000000000000000
-// gas irOptimized: 1404648
-// gas legacy: 2445650
-// gas legacyOptimized: 1609886
+// zero() -> 0x45e954e6903649492ea84d14ea3781de2b65af8b84874123c52e4c41d15267720000000000000000000000000000000000000000000000000000000000000000
+// patterned() -> 0xac46c1403f89fec3e6049380fadcdc3a10f4f51e2f6a81037ac425c0a4cdb7f20000000000000000000000000000000000000000000000000000000000000000
+// gas irOptimized: 1411020
+// gas legacy: 2456257
+// gas legacyOptimized: 1616839
+// shortCommitment() -> 0x62f52be67a55984e68152156dee09d3624c33273289d35bfae88a79b4437b6f70000000000000000000000000000000000000000000000000000000000000000
+// gas irOptimized: 1410856
+// gas legacy: 2456146
+// gas legacyOptimized: 1616734
 // shortCommitmentShiftsTheSignature() -> true
-// gas irOptimized: 3996240
-// gas legacy: 7979986
-// gas legacyOptimized: 5022105
+// gas irOptimized: 4008604
+// gas legacy: 8000929
+// gas legacyOptimized: 5035747
 // longSignature() -> true
-// gas irOptimized: 2790030
-// gas legacy: 4873502
-// gas legacyOptimized: 3200851
+// gas irOptimized: 2802342
+// gas legacy: 4894386
+// gas legacyOptimized: 3214429

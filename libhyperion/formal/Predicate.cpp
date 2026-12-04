@@ -653,7 +653,7 @@ std::map<std::string, std::optional<std::string>> Predicate::readTxVars(smtutil:
 		{"block.basefee", TypeProvider::uint256()},
 		{"block.chainid", TypeProvider::uint256()},
 		{"block.coinbase", TypeProvider::address()},
-		{"block.prevrandao", TypeProvider::uint256()},
+		{"block.prevrandao", TypeProvider::uint(512)},
 		{"block.gaslimit", TypeProvider::uint256()},
 		{"block.number", TypeProvider::uint256()},
 		{"block.timestamp", TypeProvider::uint256()},
