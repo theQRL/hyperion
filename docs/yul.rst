@@ -975,6 +975,10 @@ the ``dup`` and ``swap`` instructions as well as ``jump`` instructions, labels a
   256 bits zero. A ``bytes32`` value has its bytes in the high 256 bits instead, so assembly that
   assigns such a hash to a ``bytes32`` variable has to shift it: ``shl(256, keccak256(p, n))``.
 
+.. note::
+  ``prevrandao()`` returns the beacon chain's 64-byte randomness value, which fills the
+  512-bit word. Its Hyperion counterpart, ``block.prevrandao``, has type ``uint512``.
+
 .. _yul-transient-storage:
 
 .. note::

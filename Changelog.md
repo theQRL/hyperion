@@ -30,6 +30,7 @@ Compiler Features:
  * Optimizer: Evaluate `clz` of a constant at compile time.
  * Optimizer: Treat `keccak512` as `keccak256`: evaluate the hash of known memory content at compile time where that saves gas, reuse the result of an earlier call on unchanged memory, keep a store to memory that it may read and remove a call whose result is not used. The two functions are told apart, so the hash of one is never taken for the hash of the other.
  * SMTChecker: Model `keccak512` as an uninterpreted function of its argument, as `shake256` is.
+ * SMTChecker: Model `block.prevrandao` as a 512-bit unsigned integer.
 
 Build System:
  * Tests: Make the test host's `modexp` precompile follow go-qrl in failing a call whose base, exponent or modulus length exceeds 1024 bytes (EIP-7823) and in charging the gas of EIP-7883, and check it against go-qrl's updated test vectors.

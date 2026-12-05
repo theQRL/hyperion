@@ -1,0 +1,25 @@
+contract C {
+	function fullWidth() public view {
+		assert(block.prevrandao <= type(uint256).max);
+	}
+	function maximum() public view {
+		require(block.prevrandao == type(uint512).max);
+		assert(false);
+	}
+	function uncheckedRange() public view {
+		unchecked {
+			assert((block).prevrandao > 2**64);
+			assert((block).prevrandao <= type(uint512).max);
+		}
+	}
+	function stable() public view {
+		assert(block.prevrandao == (block).prevrandao);
+	}
+}
+// ====
+// SMTEngine: bmc
+// SMTTargets: assert
+// ----
+// Warning 4661: (51-96): BMC: Assertion violation happens here.
+// Warning 4661: (187-200): BMC: Assertion violation happens here.
+// Info 6002: BMC: 3 verification condition(s) proved safe! Enable the model checker option "show proved safe" to see all of them.
