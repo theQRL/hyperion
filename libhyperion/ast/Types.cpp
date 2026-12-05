@@ -3439,8 +3439,9 @@ MemberList::MemberMap FunctionType::nativeMembers(ASTNode const* _scope) const
 		return {{"selector", TypeProvider::fixedBytes(4)}};
 	case Kind::Event:
 	{
+		// The selector of an event is the Keccak-512 hash of its signature, which fills a topic.
 		if (!(dynamic_cast<EventDefinition const&>(declaration()).isAnonymous()))
-			return {{"selector", TypeProvider::fixedBytes(32)}};
+			return {{"selector", TypeProvider::fixedBytes(64)}};
 		return MemberList::MemberMap();
 	}
 	default:

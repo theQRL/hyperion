@@ -31,6 +31,6 @@ contract C {
 // gas legacyOptimized: 170825
 // accessIndex(uint256,int256): 10, 1 -> 2
 // accessIndex(uint256,int256): 10, 0 -> 1
-// accessIndex(uint256,int256): 10, 11 -> FAILURE, hex"df75fb3b", 0x32
-// accessIndex(uint256,int256): 10, 10 -> FAILURE, hex"df75fb3b", 0x32
-// accessIndex(uint256,int256): 10, -1 -> FAILURE, hex"df75fb3b", 0x32
+// accessIndex(uint256,int256): 10, 11 -> FAILURE, hex"137f82bd", 0x32
+// accessIndex(uint256,int256): 10, 10 -> FAILURE, hex"137f82bd", 0x32
+// accessIndex(uint256,int256): 10, -1 -> FAILURE, hex"137f82bd", 0x32

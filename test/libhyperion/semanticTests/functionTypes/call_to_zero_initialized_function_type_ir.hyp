@@ -26,7 +26,7 @@ contract C {
 // ====
 // QRVMVersion: >=zond
 // ----
-// t() -> FAILURE, hex"df75fb3b", 0x51
+// t() -> FAILURE, hex"137f82bd", 0x51
 // gas irOptimized: 121826
 // gas legacy: 188512
 // gas legacyOptimized: 140652

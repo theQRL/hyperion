@@ -25,7 +25,7 @@ Function Selector
 =================
 
 The first four bytes of the call data for a function call specifies the function to be called. It is the
-first (left, high-order in big-endian) four bytes of the Keccak-256 hash of the signature of
+first (left, high-order in big-endian) four bytes of the Keccak-512 hash of the signature of
 the function. The signature is defined as the canonical expression of the basic prototype without data
 location specifier, i.e.
 the function name with the parenthesised list of parameter types. Parameter types are split by a single
@@ -262,7 +262,7 @@ Given the contract:
 
 Thus, for our ``Foo`` example, if we wanted to call ``bar`` with the argument ``["abc", "def"]``, we would pass 132 bytes total, broken down into:
 
-- ``0xfce353f6``: the Method ID. This is derived from the signature ``bar(bytes3[2])``.
+- ``0x01db0da9``: the Method ID. This is derived from the signature ``bar(bytes3[2])``.
 - ``0x61626300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000``: the first part of the first
   parameter, a ``bytes3`` value ``"abc"`` (left-aligned).
 - ``0x64656600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000``: the second part of the first
@@ -272,12 +272,12 @@ In total:
 
 .. code-block:: none
 
-    0xfce353f66162630000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000064656600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+    0x01db0da96162630000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000064656600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
 
 If we wanted to call ``baz`` with the parameters ``69`` and
 ``true``, we would pass 132 bytes total, which can be broken down into:
 
-- ``0xcdcd77c0``: the Method ID. This is derived as the first 4 bytes of the Keccak hash of
+- ``0xf1bb0cbc``: the Method ID. This is derived as the first 4 bytes of the Keccak hash of
   the ASCII form of the signature ``baz(uint32,bool)``.
 - ``0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000045``: the first parameter,
   a uint32 value ``69`` padded to 64 bytes
@@ -288,7 +288,7 @@ In total:
 
 .. code-block:: none
 
-    0xcdcd77c00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001
+    0xf1bb0cbc0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001
 
 It returns a single ``bool``. If, for example, it were to return ``false``, its output would be
 the single byte array ``0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000``, a single bool.
@@ -296,7 +296,7 @@ the single byte array ``0x000000000000000000000000000000000000000000000000000000
 If we wanted to call ``sam`` with the arguments ``"dave"``, ``true`` and ``[1,2,3]``, we would
 pass 580 bytes total, broken down into:
 
-- ``0xa5643bf2``: the Method ID. This is derived from the signature ``sam(bytes,bool,uint256[])``. The explicitly sized ``uint256`` retains its declared width.
+- ``0x34d48773``: the Method ID. This is derived from the signature ``sam(bytes,bool,uint256[])``. The explicitly sized ``uint256`` retains its declared width.
 - ``0x000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0``: the location of the data part of the first parameter (dynamic type), measured in bytes from the start of the arguments block. In this case, ``0xc0``.
 - ``0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001``: the second parameter: boolean true.
 - ``0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000140``: the location of the data part of the third parameter (dynamic type), measured in bytes. In this case, ``0x140``.
@@ -311,7 +311,7 @@ In total:
 
 .. code-block:: none
 
-    0xa5643bf2000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000046461766500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003
+    0x34d48773000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000046461766500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003
 
 Use of Dynamic Types
 ====================
@@ -319,7 +319,7 @@ Use of Dynamic Types
 A call to a function with the signature ``f(uint256,uint32[],bytes10,bytes)`` with values
 ``(0x123, [0x456, 0x789], "1234567890", "Hello, world!")`` is encoded in the following way:
 
-We take the first four bytes of ``keccak("f(uint256,uint32[],bytes10,bytes)")``, i.e. ``0x8be65246``.
+We take the first four bytes of ``keccak("f(uint256,uint32[],bytes10,bytes)")``, i.e. ``0x130afd79``.
 Then we encode the head parts of all four arguments. For the static types ``uint256`` and ``bytes10``,
 these are directly the values we want to pass, whereas for the dynamic types ``uint32[]`` and ``bytes``,
 we use the offset in bytes to the start of their data area, measured from the start of the value
@@ -345,7 +345,7 @@ All together, the encoding is (newline after function selector and each 64-bytes
 
 .. code-block:: none
 
-    0x8be65246
+    0x130afd79
       00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000123
       00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100
       31323334353637383930000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
@@ -440,7 +440,7 @@ Finally we find the offsets ``f`` and ``g`` for their respective root dynamic ar
 
 .. code-block:: none
 
-    0x2289b18c                                                            - function signature
+    0x4c5ea94e                                                            - function signature
      0 - f                                                                - offset of [[1, 2], [3]]
      1 - g                                                                - offset of ["one", "two", "three"]
      2 - 00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002 - count for [[1, 2], [3]]
@@ -480,15 +480,17 @@ ABI in order to interpret this (together with an interface spec) as a properly t
 Given an event name and series of event parameters, we split them into two sub-series: those which are indexed and
 those which are not.
 Those which are indexed, which may number up to 3 (for non-anonymous events) or 4 (for anonymous ones), are used
-alongside the Keccak hash of the event signature to form the topics of the log entry.
+alongside the Keccak-512 hash of the event signature to form the topics of the log entry.
 Those which are not indexed form the byte array of the event.
 
 In effect, a log entry using this ABI is described as:
 
 - ``address``: the address of the contract (intrinsically provided by QRL);
-- ``topics[0]``: ``keccak(EVENT_NAME+"("+EVENT_ARGS.map(canonical_type_of).join(",")+")")`` (``canonical_type_of``
+- ``topics[0]``: ``keccak512(EVENT_NAME+"("+EVENT_ARGS.map(canonical_type_of).join(",")+")")`` (``canonical_type_of``
   is a function that simply returns the canonical type of a given argument, e.g. for ``uint indexed foo``, it would
-  return ``uint512``). This value is only present in ``topics[0]`` if the event is not declared as ``anonymous``;
+  return ``uint512``). All 64 bytes of the hash are the topic, and its first four bytes are what the selector of a
+  function with the same signature would be. This value is only present in ``topics[0]`` if the event is not
+  declared as ``anonymous``;
 - ``topics[n]``: ``abi_encode(EVENT_INDEXED_ARGS[n - 1])`` if the event is not declared as ``anonymous``
   or ``abi_encode(EVENT_INDEXED_ARGS[n])`` if it is (``EVENT_INDEXED_ARGS`` is the series of ``EVENT_ARGS`` that
   are indexed);
@@ -499,7 +501,7 @@ In effect, a log entry using this ABI is described as:
 For all types of length at most 64 bytes, the ``EVENT_INDEXED_ARGS`` array contains
 the value directly, padded or sign-extended (for signed integers) to 64 bytes, just as for regular ABI encoding.
 However, for all "complex" types or types of dynamic length, including all arrays, ``string``, ``bytes`` and structs,
-``EVENT_INDEXED_ARGS`` will contain the *Keccak hash* of a special in-place encoded value
+``EVENT_INDEXED_ARGS`` will contain the *Keccak-512 hash* of a special in-place encoded value
 (see :ref:`indexed_event_encoding`), rather than the encoded value directly.
 This allows applications to efficiently query for values of dynamic-length types
 (by setting the hash of the encoded value as the topic), but leaves applications unable
@@ -538,7 +540,7 @@ reverts with a custom error of "insufficient balance":
 
 The return data would be encoded in the same way as the function call
 ``InsufficientBalance(0, amount)`` to the function ``InsufficientBalance(uint256,uint256)``,
-i.e. ``0xcf479181``, ``uint256(0)``, ``uint256(amount)``.
+i.e. ``0x80722f45``, ``uint256(0)``, ``uint256(amount)``.
 
 The error selectors ``0x00000000`` and ``0xffffffff`` are reserved for future use.
 
@@ -814,7 +816,7 @@ Encoding of Indexed Event Parameters
 ====================================
 
 Indexed event parameters that are not value types, i.e. arrays and structs are not
-stored directly but instead a Keccak-256 hash of an encoding is stored. This encoding
+stored directly but instead a Keccak-512 hash of an encoding is stored, which fills the topic. This encoding
 is defined as follows:
 
 - the encoding of a ``bytes`` and ``string`` value is just the string contents

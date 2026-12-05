@@ -38,17 +38,17 @@ sub_0: assembly {
       jumpi(tag_2, lt(calldatasize, 0x04))
       shr(0x01e0, calldataload(0x00))
       dup1
-      0x0dbe671f
+      0x41d9b220
       eq
       tag_3
       jumpi
       dup1
-      0xb8c9d365
+      0x8d67eb78
       eq
       tag_4
       jumpi
       dup1
-      0xe2179b8e
+      0x906fee7c
       eq
       tag_5
       jumpi
@@ -56,11 +56,11 @@ sub_0: assembly {
       0x00
       dup1
       revert
-        /* "optimizer_inliner_dynamic_reference/input.hyp":160:215  function a() public pure returns (uint) { return f(); } */
+        /* "optimizer_inliner_dynamic_reference/input.hyp":246:305  function h() public view returns (uint) { return x() + 1; } */
     tag_3:
-        /* "optimizer_inliner_dynamic_reference/input.hyp":361:362  6 */
-      0x06
-        /* "optimizer_inliner_dynamic_reference/input.hyp":160:215  function a() public pure returns (uint) { return f(); } */
+      tag_6
+      tag_7
+      jump	// in
     tag_6:
       mload(0x80)
         /* "#utility.yul":160:185   */
@@ -71,18 +71,21 @@ sub_0: assembly {
       0x40
         /* "#utility.yul":133:151   */
       add
-        /* "optimizer_inliner_dynamic_reference/input.hyp":160:215  function a() public pure returns (uint) { return f(); } */
+        /* "optimizer_inliner_dynamic_reference/input.hyp":246:305  function h() public view returns (uint) { return x() + 1; } */
       mload(0x80)
       dup1
       swap2
       sub
       swap1
       return
-        /* "optimizer_inliner_dynamic_reference/input.hyp":246:305  function h() public view returns (uint) { return x() + 1; } */
+        /* "optimizer_inliner_dynamic_reference/input.hyp":160:215  function a() public pure returns (uint) { return f(); } */
     tag_4:
+        /* "optimizer_inliner_dynamic_reference/input.hyp":361:362  6 */
+      0x06
+        /* "optimizer_inliner_dynamic_reference/input.hyp":160:215  function a() public pure returns (uint) { return f(); } */
       tag_6
-      tag_11
-      jump	// in
+        /* "optimizer_inliner_dynamic_reference/input.hyp":246:305  function h() public view returns (uint) { return x() + 1; } */
+      jump
         /* "optimizer_inliner_dynamic_reference/input.hyp":125:155  function g() public { x = f; } */
     tag_5:
         /* "optimizer_inliner_dynamic_reference/input.hyp":147:148  x */
@@ -93,34 +96,26 @@ sub_0: assembly {
       not(0xffffffffffffffff)
       and
         /* "optimizer_inliner_dynamic_reference/input.hyp":151:152  f */
-      tag_17
+      tag_22
         /* "optimizer_inliner_dynamic_reference/input.hyp":147:152  x = f */
       or
       swap1
       sstore
         /* "optimizer_inliner_dynamic_reference/input.hyp":125:155  function g() public { x = f; } */
       stop
-        /* "optimizer_inliner_dynamic_reference/input.hyp":209:212  f() */
-    tag_16:
-        /* "optimizer_inliner_dynamic_reference/input.hyp":202:212  return f() */
-      swap1
-      pop
-        /* "optimizer_inliner_dynamic_reference/input.hyp":160:215  function a() public pure returns (uint) { return f(); } */
-      swap1
-      jump	// out
         /* "optimizer_inliner_dynamic_reference/input.hyp":246:305  function h() public view returns (uint) { return x() + 1; } */
-    tag_11:
+    tag_7:
         /* "optimizer_inliner_dynamic_reference/input.hyp":280:284  uint */
       0x00
         /* "optimizer_inliner_dynamic_reference/input.hyp":295:296  x */
       dup1
       sload
         /* "optimizer_inliner_dynamic_reference/input.hyp":295:298  x() */
-      tag_19
+      tag_16
       swap1
       0xffffffff
         /* "optimizer_inliner_dynamic_reference/input.hyp":295:296  x */
-      tag_20
+      tag_17
       0xffffffffffffffff
       dup4
       and
@@ -133,30 +128,37 @@ sub_0: assembly {
       and
       or
       jump	// in
-    tag_19:
+    tag_16:
         /* "optimizer_inliner_dynamic_reference/input.hyp":295:302  x() + 1 */
-      tag_16
+      tag_18
       swap1
         /* "optimizer_inliner_dynamic_reference/input.hyp":301:302  1 */
       0x01
         /* "optimizer_inliner_dynamic_reference/input.hyp":295:302  x() + 1 */
-      tag_22
+      tag_19
       jump	// in
+    tag_18:
+        /* "optimizer_inliner_dynamic_reference/input.hyp":288:302  return x() + 1 */
+      swap1
+      pop
+        /* "optimizer_inliner_dynamic_reference/input.hyp":246:305  function h() public view returns (uint) { return x() + 1; } */
+      swap1
+      jump	// out
         /* "optimizer_inliner_dynamic_reference/input.hyp":310:365  function f() internal pure returns (uint) { return 6; } */
-    tag_17:
+    tag_22:
         /* "optimizer_inliner_dynamic_reference/input.hyp":361:362  6 */
       0x06
       swap1
         /* "optimizer_inliner_dynamic_reference/input.hyp":310:365  function f() internal pure returns (uint) { return 6; } */
       jump	// out
-    tag_20:
+    tag_17:
       tag_25
       tag_26
       jump	// in
     tag_25:
       jump	// out
         /* "#utility.yul":196:418   */
-    tag_22:
+    tag_19:
         /* "#utility.yul":261:270   */
       dup1
       dup3
@@ -170,7 +172,7 @@ sub_0: assembly {
       tag_30
       jumpi
         /* "#utility.yul":334:344   */
-      0xdf75fb3b
+      0x137f82bd
         /* "#utility.yul":329:332   */
       0x01e0
         /* "#utility.yul":325:345   */
@@ -202,7 +204,7 @@ sub_0: assembly {
         /* "#utility.yul":423:550   */
     tag_26:
         /* "#utility.yul":484:494   */
-      0xdf75fb3b
+      0x137f82bd
         /* "#utility.yul":479:482   */
       0x01e0
         /* "#utility.yul":475:495   */

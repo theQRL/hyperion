@@ -24,5 +24,5 @@ contract C {
 }
 // ----
 // test_eq_ok() -> 1
-// test_eq() -> FAILURE, hex"df75fb3b", 0x21 # both should throw #
-// test_neq() -> FAILURE, hex"df75fb3b", 0x21
+// test_eq() -> FAILURE, hex"137f82bd", 0x21 # both should throw #
+// test_neq() -> FAILURE, hex"137f82bd", 0x21

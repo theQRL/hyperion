@@ -34,7 +34,7 @@ contract ContractWithFunctionNotCalled2 is ContractWithFunctionCalledSuper {
     function funcNotCalled() public {
         uint256 i = 0;
         address three = address(new ContractWithFunctionNotCalled());
-        three.call(abi.encode(bytes4(keccak256("helloTwo()"))));
+        three.call(abi.encode(bytes4(keccak512("helloTwo()"))));
         super.callWithSuper();
         ContractWithFunctionCalled c = new ContractWithFunctionCalled();
         c.funcCalled();

@@ -2,24 +2,24 @@ contract C
 {
 	function f() public pure {
 		assert(msg.sig == 0x00000000);
-		assert(msg.sig == 0x26121ff0);
+		assert(msg.sig == 0x683a9e97);
 		fi();
 		gi();
 	}
 	function fi() internal pure {
-		assert(msg.sig == 0x26121ff0);
+		assert(msg.sig == 0x683a9e97);
 	}
 	function g() public pure {
-		assert(msg.sig == 0xe2179b8e);
+		assert(msg.sig == 0x906fee7c);
 		gi();
 	}
 	function gi() internal pure {
-		// Fails since f can also call gi in which case msg.sig == 0x26121ff0
-		assert(msg.sig == 0xe2179b8e);
+		// Fails since f can also call gi in which case msg.sig == 0x683a9e97
+		assert(msg.sig == 0x906fee7c);
 	}
 	function h() public pure {
 		// Fails since gi can also call h in which case msg.sig can be f() or g()
-		assert(msg.sig == 0xe2179b8e);
+		assert(msg.sig == 0x906fee7c);
 	}
 }
 // ====

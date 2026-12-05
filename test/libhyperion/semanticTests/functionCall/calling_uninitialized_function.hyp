@@ -14,5 +14,5 @@ contract C {
 // ====
 // QRVMVersion: >=zond
 // ----
-// intern() -> FAILURE, hex"df75fb3b", 0x51 # This should throw exceptions #
+// intern() -> FAILURE, hex"137f82bd", 0x51 # This should throw exceptions #
 // extern() -> FAILURE

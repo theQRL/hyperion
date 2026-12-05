@@ -64,7 +64,7 @@ The following would be the output of ``hypc --asm contract.hyp``
           jumpi(tag_2, lt(calldatasize, 0x04))
           shr(0xe0, calldataload(0x00))
           dup1
-          0x901717d1
+          0xda9318b9
           eq
           tag_3
           jumpi

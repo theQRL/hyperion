@@ -19,6 +19,6 @@ contract C {
 //   executionCost: 67
 //   totalCost: 26067
 // external:
-//   readX(): 2266
-//   resetX(): 5114
-//   setX(uint512): 22331
+//   readX(): 2244
+//   resetX(): 5158
+//   setX(uint512): 22309

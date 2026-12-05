@@ -14,14 +14,14 @@ contract C {
     function neighbours() external view returns (uint64, uint64) { return (below, above); }
 }
 // ----
-// callPointer() -> FAILURE, hex"df75fb3b", 0x51
-// callReturnedPointer() -> FAILURE, hex"df75fb3b", 0x51
+// callPointer() -> FAILURE, hex"137f82bd", 0x51
+// callReturnedPointer() -> FAILURE, hex"137f82bd", 0x51
 // neighbours() -> 0x1234, 0x5678
 // set() ->
 // callPointer() -> 42
 // callReturnedPointer() -> 42
 // clear() ->
-// callPointer() -> FAILURE, hex"df75fb3b", 0x51
+// callPointer() -> FAILURE, hex"137f82bd", 0x51
 // neighbours() -> 0x1234, 0x5678
 // clearNeighbours() ->
-// callPointer() -> FAILURE, hex"df75fb3b", 0x51
+// callPointer() -> FAILURE, hex"137f82bd", 0x51

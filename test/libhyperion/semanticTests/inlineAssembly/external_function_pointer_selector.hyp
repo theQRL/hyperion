@@ -19,5 +19,5 @@ contract C {
 // ====
 // QRVMVersion: >=zond
 // ----
-// testYul() -> 0xe16b4a9b
-// testHyp() -> 0xe16b4a9b
+// testYul() -> 0x87d6b8c5
+// testHyp() -> 0x87d6b8c5

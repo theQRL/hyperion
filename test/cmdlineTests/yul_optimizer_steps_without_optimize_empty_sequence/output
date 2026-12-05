@@ -34,7 +34,7 @@ object "C_28" {
                 {
                     let selector := shift_right_unsigned(calldataload(0))
                     switch selector
-                    case 0xc2985578 { external_fun_foo() }
+                    case 0x3911577f { external_fun_foo() }
                     default { }
                 }
                 revert_error_42b3090547df1d2001c96683413b8cf91c1b902ef5e3cb8d9f6f304cf7446f74()

@@ -11,4 +11,4 @@ contract C {
 // ====
 // revertStrings: debug
 // ----
-// f() -> FAILURE, hex"08c379a0", 0x40, 4, "fail"
+// f() -> FAILURE, hex"2b24bd42", 0x40, 4, "fail"

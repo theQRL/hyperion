@@ -637,7 +637,7 @@ Array slices are useful to ABI-decode secondary data passed in function paramete
             bytes4 sig = bytes4(payload[:4]);
             // Due to truncating behavior, bytes4(payload) performs identically.
             // bytes4 sig = bytes4(payload);
-            if (sig == bytes4(keccak256("setOwner(address)"))) {
+            if (sig == bytes4(keccak512("setOwner(address)"))) {
                 address owner = abi.decode(payload[4:], (address));
                 require(owner != address(0), "Address of owner cannot be zero.");
             }

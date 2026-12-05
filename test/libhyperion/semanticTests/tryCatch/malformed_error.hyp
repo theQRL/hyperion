@@ -1,7 +1,7 @@
 contract C {
     function f(uint size) public pure {
         assembly {
-            mstore(0, 0x08c379a000000000000000000000000000000000000000000000000000000000)
+            mstore(0, 0x2b24bd4200000000000000000000000000000000000000000000000000000000)
             mstore(4, 0x20)
             mstore(0x24, 7)
             mstore(0x44, "abcdefg")
@@ -82,5 +82,5 @@ contract C {
 // b() -> 0x00
 // b2() -> 0x00
 // b3() -> 0x40, 0
-// c() -> FAILURE, hex"df75fb3b", 0x01
-// d() -> FAILURE, hex"df75fb3b", 0x01
+// c() -> FAILURE, hex"137f82bd", 0x01
+// d() -> FAILURE, hex"137f82bd", 0x01

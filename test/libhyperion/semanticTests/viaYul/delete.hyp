@@ -19,5 +19,5 @@ contract C {
 	}
 }
 // ----
-// call_deleted_internal_func() -> FAILURE, hex"df75fb3b", 0x51
+// call_deleted_internal_func() -> FAILURE, hex"137f82bd", 0x51
 // call_internal_func() -> true

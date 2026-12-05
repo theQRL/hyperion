@@ -10,4 +10,4 @@ contract C {
     }
 }
 // ----
-// test() -> FAILURE, hex"df75fb3b", 0x51
+// test() -> FAILURE, hex"137f82bd", 0x51

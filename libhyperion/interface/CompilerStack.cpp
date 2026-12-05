@@ -83,6 +83,7 @@
 #include <libhyputil/JSON.h>
 #include <libhyputil/Algorithms.h>
 #include <libhyputil/FunctionSelector.h>
+#include <libhyputil/Keccak256.h>
 
 #include <json/json.h>
 
@@ -1110,7 +1111,7 @@ Json::Value CompilerStack::interfaceSymbols(std::string const& _contractName) co
 		if (!event->isAnonymous())
 		{
 			std::string signature = event->functionType(true)->externalSignature();
-			interfaceSymbols["events"][signature] = toHex(u256(h256::Arith(util::keccak256(signature))));
+			interfaceSymbols["events"][signature] = util::eventSelectorFromSignature(signature).hex();
 		}
 
 	return interfaceSymbols;

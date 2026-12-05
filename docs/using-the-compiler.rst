@@ -581,7 +581,7 @@ Output Description
               },
               // The list of function hashes
               "methodIdentifiers": {
-                "delegate(address)": "5c19a95c"
+                "delegate(address)": "e936ec6e"
               },
               // Function gas estimates
               "gasEstimates": {

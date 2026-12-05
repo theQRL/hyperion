@@ -60,6 +60,6 @@ contract C {
 // mod() -> 1, 0
 // inc_pre() -> 1
 // inc_post() -> 0
-// dec_pre() -> FAILURE, hex"df75fb3b", 0x11
-// dec_post() -> FAILURE, hex"df75fb3b", 0x11
-// neg() -> FAILURE, hex"df75fb3b", 0x11
+// dec_pre() -> FAILURE, hex"137f82bd", 0x11
+// dec_post() -> FAILURE, hex"137f82bd", 0x11
+// neg() -> FAILURE, hex"137f82bd", 0x11

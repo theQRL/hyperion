@@ -960,8 +960,8 @@ bool ExpressionCompiler::visit(FunctionCall const& _functionCall)
 							{referenceType}
 						);
 						utils().toSizeAfterFreeMemoryPointer();
-						m_context << Instruction::KECCAK256;
-						utils().leftShiftNumberOnStack(VMWordBits - 256);
+						// The topic is the Keccak-512 hash of the encoding, which fills the topic.
+						m_context << Instruction::KECCAK512;
 					}
 					else
 					{
@@ -984,8 +984,7 @@ bool ExpressionCompiler::visit(FunctionCall const& _functionCall)
 								{paramTypes[arg - 1]}
 							);
 							utils().toSizeAfterFreeMemoryPointer();
-							m_context << Instruction::KECCAK256;
-							utils().leftShiftNumberOnStack(VMWordBits - 256);
+							m_context << Instruction::KECCAK512;
 						}
 						else
 							utils().convertType(
@@ -997,8 +996,8 @@ bool ExpressionCompiler::visit(FunctionCall const& _functionCall)
 				}
 			if (!event.isAnonymous())
 			{
-				// Event signature hash is bytes32, left-align in the VM word.
-				m_context << (u512(h256::Arith(keccak256(function.externalSignature()))) << (VMWordBits - 256));
+				// The first topic is the Keccak-512 hash of the event signature, which fills the topic.
+				m_context << u512(h512::Arith(eventSelectorFromSignature(function.externalSignature())));
 				++numIndexed;
 			}
 			hypAssert(numIndexed <= 4, "Too many indexed arguments.");
@@ -1516,11 +1515,12 @@ bool ExpressionCompiler::visit(FunctionCall const& _functionCall)
 						// stack: <memory pointer> <signature> <free mem ptr>
 						utils().packedEncode(TypePointers{selectorType}, TypePointers());
 						utils().toSizeAfterFreeMemoryPointer();
-						m_context << Instruction::KECCAK256;
-						utils().leftShiftNumberOnStack(VMWordBits - 256);
+						// The selector is the first four bytes of the Keccak-512 hash of the signature.
+						// The hash fills the word, so the conversion to bytes4 keeps exactly those bytes.
+						m_context << Instruction::KECCAK512;
 						// stack: <memory pointer> <hash>
 
-						dataOnStack = TypeProvider::fixedBytes(32);
+						dataOnStack = TypeProvider::fixedBytes(64);
 					}
 				}
 				else if (function.kind() == FunctionType::Kind::ABIEncodeCall)
@@ -1802,7 +1802,8 @@ bool ExpressionCompiler::visit(MemberAccess const& _memberAccess)
 			utils().popStackElement(*functionType);
 
 			if (functionType->kind() == FunctionType::Kind::Event)
-				m_context << (u512(h256::Arith(util::keccak256(functionType->externalSignature()))) << (VMWordBits - 256));
+				// The event selector is a bytes64, the Keccak-512 hash of the signature.
+				m_context << u512(h512::Arith(util::eventSelectorFromSignature(functionType->externalSignature())));
 			else
 			{
 				m_context << functionType->externalIdentifier();

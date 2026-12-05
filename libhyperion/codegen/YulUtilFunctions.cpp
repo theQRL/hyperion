@@ -27,6 +27,7 @@
 
 #include <libhyputil/CommonData.h>
 #include <libhyputil/FunctionSelector.h>
+#include <libhyputil/Keccak256.h>
 #include <libhyputil/Whiskers.h>
 #include <libhyputil/StringUtils.h>
 #include <libhyperion/ast/TypeProvider.h>
@@ -4090,7 +4091,7 @@ std::string YulUtilFunctions::packedHashFunction(
 			function <functionName>(<variables>) -> hash {
 				let pos := <allocateUnbounded>()
 				let end := <packedEncode>(pos <comma> <variables>)
-				hash := <leftAlignHash>(keccak256(pos, sub(end, pos)))
+				hash := keccak512(pos, sub(end, pos))
 			}
 		)");
 		templ("functionName", functionName);
@@ -4098,7 +4099,6 @@ std::string YulUtilFunctions::packedHashFunction(
 		templ("comma", sizeOnStack > 0 ? "," : "");
 		templ("allocateUnbounded", allocateUnboundedFunction());
 		templ("packedEncode", ABIFunctions(m_qrvmVersion, m_revertStrings, m_functionCollector).tupleEncoderPacked(_givenTypes, _targetTypes));
-		templ("leftAlignHash", shiftLeftFunction(VMWordBits - 256));
 		return templ.render();
 	});
 }

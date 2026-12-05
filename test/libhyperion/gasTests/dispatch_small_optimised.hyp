@@ -14,6 +14,6 @@ contract Small {
 //   totalCost: 59079
 // external:
 //   fallback: 117
-//   a(): 2259
-//   b(uint512): 4596
-//   f1(uint512): 46774
+//   a(): 2303
+//   b(uint512): 4574
+//   f1(uint512): 46752

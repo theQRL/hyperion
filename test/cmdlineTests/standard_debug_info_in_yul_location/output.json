@@ -41,7 +41,7 @@ object \"C_54\" {
         }
 
         function panic_error_0x41() {
-            mstore(0, shift_left_256(101074220269617373367210927539073975365457991293713318196265604923637492613120))
+            mstore(0, shift_left_256(8819236022763919053713525536535853772513988090892892230405306607382896312320))
             mstore(4, 0x41)
             revert(0, 0x44)
         }
@@ -171,28 +171,28 @@ object \"C_54\" {
                 let selector := shift_right_480_unsigned(calldataload(0))
                 switch selector
 
-                case 0x26121ff0
-                {
-                    // f()
-
-                    external_fun_f_30()
-                }
-
-                case 0x793816ec
+                case 0x4d26ef9b
                 {
                     // stateVar()
 
                     external_fun_stateVar_10()
                 }
 
-                case 0x9942ec6f
+                case 0x683a9e97
+                {
+                    // f()
+
+                    external_fun_f_30()
+                }
+
+                case 0x9d32b229
                 {
                     // f2()
 
                     external_fun_f2_53()
                 }
 
-                case 0xa00b982b
+                case 0xe5aeb542
                 {
                     // constVar()
 
@@ -226,32 +226,6 @@ object \"C_54\" {
 
             }
 
-            function cleanup_t_int512(value) -> cleaned {
-                cleaned := value
-            }
-
-            function abi_encode_t_int512_to_t_int512_fromStack(value, pos) {
-                mstore(pos, cleanup_t_int512(value))
-            }
-
-            function abi_encode_tuple_t_int512__to_t_int512__fromStack(headStart , value0) -> tail {
-                tail := add(headStart, 64)
-
-                abi_encode_t_int512_to_t_int512_fromStack(value0,  add(headStart, 0))
-
-            }
-
-            function external_fun_f_30() {
-
-                if callvalue() { revert_error_be32188dd738710e8ecae48fc1f4112ee921f6859083d2f996c0e95db286cbd8() }
-                abi_decode_tuple_(4, calldatasize())
-                let ret_0 :=  fun_f_30()
-                let memPos := allocate_unbounded()
-                let memEnd := abi_encode_tuple_t_int512__to_t_int512__fromStack(memPos , ret_0)
-                return(memPos, sub(memEnd, memPos))
-
-            }
-
             function shift_right_unsigned_dynamic(bits, value) -> newValue {
                 newValue :=
                 shr(bits, value)
@@ -281,11 +255,37 @@ object \"C_54\" {
             }
             /// @src 0:79:435  \"contract C...\"
 
+            function cleanup_t_int512(value) -> cleaned {
+                cleaned := value
+            }
+
+            function abi_encode_t_int512_to_t_int512_fromStack(value, pos) {
+                mstore(pos, cleanup_t_int512(value))
+            }
+
+            function abi_encode_tuple_t_int512__to_t_int512__fromStack(headStart , value0) -> tail {
+                tail := add(headStart, 64)
+
+                abi_encode_t_int512_to_t_int512_fromStack(value0,  add(headStart, 0))
+
+            }
+
             function external_fun_stateVar_10() {
 
                 if callvalue() { revert_error_be32188dd738710e8ecae48fc1f4112ee921f6859083d2f996c0e95db286cbd8() }
                 abi_decode_tuple_(4, calldatasize())
                 let ret_0 :=  getter_fun_stateVar_10()
+                let memPos := allocate_unbounded()
+                let memEnd := abi_encode_tuple_t_int512__to_t_int512__fromStack(memPos , ret_0)
+                return(memPos, sub(memEnd, memPos))
+
+            }
+
+            function external_fun_f_30() {
+
+                if callvalue() { revert_error_be32188dd738710e8ecae48fc1f4112ee921f6859083d2f996c0e95db286cbd8() }
+                abi_decode_tuple_(4, calldatasize())
+                let ret_0 :=  fun_f_30()
                 let memPos := allocate_unbounded()
                 let memEnd := abi_encode_tuple_t_int512__to_t_int512__fromStack(memPos , ret_0)
                 return(memPos, sub(memEnd, memPos))
@@ -356,7 +356,7 @@ object \"C_54\" {
             }
 
             function panic_error_0x11() {
-                mstore(0, shift_left_256(101074220269617373367210927539073975365457991293713318196265604923637492613120))
+                mstore(0, shift_left_256(8819236022763919053713525536535853772513988090892892230405306607382896312320))
                 mstore(4, 0x11)
                 revert(0, 0x44)
             }
@@ -482,7 +482,7 @@ object \"C_54\" {
             }
 
             function panic_error_0x41() {
-                mstore(0, shift_left_256(101074220269617373367210927539073975365457991293713318196265604923637492613120))
+                mstore(0, shift_left_256(8819236022763919053713525536535853772513988090892892230405306607382896312320))
                 mstore(4, 0x41)
                 revert(0, 0x44)
             }
@@ -546,7 +546,7 @@ object \"C_54\" {
                 let expr_45_address := address()
                 /// @src 0:410:416  \"this.f\"
                 let expr_46_address := convert_t_contract$_C_$54_to_t_address(expr_45_address)
-                let expr_46_functionSelector := 0x26121ff0
+                let expr_46_functionSelector := 0x683a9e97
                 /// @src 0:410:418  \"this.f()\"
 
                 // storage for arguments and returned data
@@ -619,7 +619,7 @@ object \"C_54\" {
             let newFreePtr := add(_1, and(add(argSize, 63), not(63)))
             if or(gt(newFreePtr, sub(shl(64, 1), 1)), lt(newFreePtr, _1))
             {
-                mstore(/** @src -1:-1:-1 */ 0, /** @src 0:79:435  \"contract C...\" */ shl(480, 0xdf75fb3b))
+                mstore(/** @src -1:-1:-1 */ 0, /** @src 0:79:435  \"contract C...\" */ shl(480, 0x137f82bd))
                 mstore(4, 0x41)
                 revert(/** @src -1:-1:-1 */ 0, /** @src 0:79:435  \"contract C...\" */ 0x44)
             }
@@ -655,7 +655,13 @@ object \"C_54\" {
                 if iszero(lt(calldatasize(), 4))
                 {
                     switch shr(480, calldataload(0))
-                    case 0x26121ff0 {
+                    case 0x4d26ef9b {
+                        if callvalue() { revert(0, 0) }
+                        if slt(add(calldatasize(), not(3)), 0) { revert(0, 0) }
+                        mstore(_1, sload(0))
+                        return(_1, 64)
+                    }
+                    case 0x683a9e97 {
                         if callvalue() { revert(0, 0) }
                         if slt(add(calldatasize(), not(3)), 0) { revert(0, 0) }
                         /// @src 0:297:305  \"immutVar\"
@@ -664,40 +670,33 @@ object \"C_54\" {
                         let sum := add(/** @src 0:124:126  \"41\" */ 0x29, /** @src 0:79:435  \"contract C...\" */ _3)
                         if and(1, slt(sum, _3))
                         {
-                            mstore(0, shl(480, 0xdf75fb3b))
+                            mstore(0, shl(480, 0x137f82bd))
                             mstore(4, 0x11)
                             revert(0, 0x44)
                         }
-                        mstore(_1, sum)
-                        return(_1, 64)
+                        let memPos := mload(_2)
+                        mstore(memPos, sum)
+                        return(memPos, 64)
                     }
-                    case 0x793816ec {
+                    case 0x9d32b229 {
                         if callvalue() { revert(0, 0) }
                         if slt(add(calldatasize(), not(3)), 0) { revert(0, 0) }
                         let _4 := sload(0)
-                        let memPos := mload(_2)
-                        mstore(memPos, _4)
-                        return(memPos, 64)
-                    }
-                    case 0x9942ec6f {
-                        if callvalue() { revert(0, 0) }
-                        if slt(add(calldatasize(), not(3)), 0) { revert(0, 0) }
-                        let _5 := sload(0)
-                        if eq(_5, sub(shl(511, 1), 1))
+                        if eq(_4, sub(shl(511, 1), 1))
                         {
-                            mstore(0, shl(480, 0xdf75fb3b))
+                            mstore(0, shl(480, 0x137f82bd))
                             mstore(4, 0x11)
                             revert(0, 0x44)
                         }
-                        let ret := add(_5, 1)
+                        let ret := add(_4, 1)
                         sstore(0, ret)
                         /// @src 0:410:418  \"this.f()\"
-                        let _6 := /** @src 0:79:435  \"contract C...\" */ mload(_2)
+                        let _5 := /** @src 0:79:435  \"contract C...\" */ mload(_2)
                         /// @src 0:410:418  \"this.f()\"
-                        mstore(_6, /** @src 0:79:435  \"contract C...\" */ shl(484, 0x026121ff))
+                        mstore(_5, /** @src 0:79:435  \"contract C...\" */ shl(480, 0x683a9e97))
                         /// @src 0:410:418  \"this.f()\"
-                        let _7 := staticcall(gas(), /** @src 0:410:414  \"this\" */ address(), /** @src 0:410:418  \"this.f()\" */ _6, /** @src 0:79:435  \"contract C...\" */ 4, /** @src 0:410:418  \"this.f()\" */ _6, 64)
-                        if iszero(_7)
+                        let _6 := staticcall(gas(), /** @src 0:410:414  \"this\" */ address(), /** @src 0:410:418  \"this.f()\" */ _5, /** @src 0:79:435  \"contract C...\" */ 4, /** @src 0:410:418  \"this.f()\" */ _5, 64)
+                        if iszero(_6)
                         {
                             /// @src 0:79:435  \"contract C...\"
                             let pos := mload(_2)
@@ -707,24 +706,24 @@ object \"C_54\" {
                         /// @src 0:410:418  \"this.f()\"
                         let expr := /** @src 0:79:435  \"contract C...\" */ 0
                         /// @src 0:410:418  \"this.f()\"
-                        if _7
+                        if _6
                         {
-                            let _8 := 64
-                            if gt(64, returndatasize()) { _8 := returndatasize() }
+                            let _7 := 64
+                            if gt(64, returndatasize()) { _7 := returndatasize() }
                             /// @src 0:79:435  \"contract C...\"
-                            let newFreePtr := add(_6, and(add(_8, 63), not(63)))
-                            if or(gt(newFreePtr, 0xffffffffffffffff), lt(newFreePtr, _6))
+                            let newFreePtr := add(_5, and(add(_7, 63), not(63)))
+                            if or(gt(newFreePtr, 0xffffffffffffffff), lt(newFreePtr, _5))
                             {
-                                mstore(0, shl(480, 0xdf75fb3b))
+                                mstore(0, shl(480, 0x137f82bd))
                                 mstore(4, 0x41)
                                 revert(0, 0x44)
                             }
                             mstore(_2, newFreePtr)
-                            if slt(sub(/** @src 0:410:418  \"this.f()\" */ add(_6, _8), /** @src 0:79:435  \"contract C...\" */ _6), /** @src 0:410:418  \"this.f()\" */ 64)
+                            if slt(sub(/** @src 0:410:418  \"this.f()\" */ add(_5, _7), /** @src 0:79:435  \"contract C...\" */ _5), /** @src 0:410:418  \"this.f()\" */ 64)
                             /// @src 0:79:435  \"contract C...\"
                             { revert(0, 0) }
                             /// @src 0:410:418  \"this.f()\"
-                            expr := /** @src 0:79:435  \"contract C...\" */ mload(_6)
+                            expr := /** @src 0:79:435  \"contract C...\" */ mload(_5)
                         }
                         /// @src 0:399:418  \"stateVar + this.f()\"
                         let expr_1 := checked_add_int512(ret, expr)
@@ -735,7 +734,7 @@ object \"C_54\" {
                         mstore(memPos_1, var)
                         return(memPos_1, /** @src 0:410:418  \"this.f()\" */ 64)
                     }
-                    case /** @src 0:79:435  \"contract C...\" */ 0xa00b982b {
+                    case /** @src 0:79:435  \"contract C...\" */ 0xe5aeb542 {
                         if callvalue() { revert(0, 0) }
                         if slt(add(calldatasize(), not(3)), 0) { revert(0, 0) }
                         let memPos_2 := mload(_2)
@@ -753,7 +752,7 @@ object \"C_54\" {
                 let _2 := slt(x, 0)
                 if or(and(iszero(_2), _1), and(_2, iszero(_1)))
                 {
-                    mstore(0, shl(480, 0xdf75fb3b))
+                    mstore(0, shl(480, 0x137f82bd))
                     mstore(4, 0x11)
                     revert(0, 0x44)
                 }
@@ -805,7 +804,7 @@ object \"D_72\" {
         }
 
         function panic_error_0x41() {
-            mstore(0, shift_left_256(101074220269617373367210927539073975365457991293713318196265604923637492613120))
+            mstore(0, shift_left_256(8819236022763919053713525536535853772513988090892892230405306607382896312320))
             mstore(4, 0x41)
             revert(0, 0x44)
         }
@@ -895,7 +894,7 @@ object \"D_72\" {
         }
 
         function panic_error_0x11() {
-            mstore(0, shift_left_256(101074220269617373367210927539073975365457991293713318196265604923637492613120))
+            mstore(0, shift_left_256(8819236022763919053713525536535853772513988090892892230405306607382896312320))
             mstore(4, 0x11)
             revert(0, 0x44)
         }
@@ -1002,28 +1001,28 @@ object \"D_72\" {
                 let selector := shift_right_480_unsigned(calldataload(0))
                 switch selector
 
-                case 0x26121ff0
-                {
-                    // f()
-
-                    external_fun_f_30()
-                }
-
-                case 0x793816ec
+                case 0x4d26ef9b
                 {
                     // stateVar()
 
                     external_fun_stateVar_10()
                 }
 
-                case 0x9942ec6f
+                case 0x683a9e97
+                {
+                    // f()
+
+                    external_fun_f_30()
+                }
+
+                case 0x9d32b229
                 {
                     // f2()
 
                     external_fun_f2_53()
                 }
 
-                case 0xa00b982b
+                case 0xe5aeb542
                 {
                     // constVar()
 
@@ -1057,32 +1056,6 @@ object \"D_72\" {
 
             }
 
-            function cleanup_t_int512(value) -> cleaned {
-                cleaned := value
-            }
-
-            function abi_encode_t_int512_to_t_int512_fromStack(value, pos) {
-                mstore(pos, cleanup_t_int512(value))
-            }
-
-            function abi_encode_tuple_t_int512__to_t_int512__fromStack(headStart , value0) -> tail {
-                tail := add(headStart, 64)
-
-                abi_encode_t_int512_to_t_int512_fromStack(value0,  add(headStart, 0))
-
-            }
-
-            function external_fun_f_30() {
-
-                if callvalue() { revert_error_be32188dd738710e8ecae48fc1f4112ee921f6859083d2f996c0e95db286cbd8() }
-                abi_decode_tuple_(4, calldatasize())
-                let ret_0 :=  fun_f_30()
-                let memPos := allocate_unbounded()
-                let memEnd := abi_encode_tuple_t_int512__to_t_int512__fromStack(memPos , ret_0)
-                return(memPos, sub(memEnd, memPos))
-
-            }
-
             function shift_right_unsigned_dynamic(bits, value) -> newValue {
                 newValue :=
                 shr(bits, value)
@@ -1112,11 +1085,37 @@ object \"D_72\" {
             }
             /// @src 1:91:166  \"contract D is C(3)...\"
 
+            function cleanup_t_int512(value) -> cleaned {
+                cleaned := value
+            }
+
+            function abi_encode_t_int512_to_t_int512_fromStack(value, pos) {
+                mstore(pos, cleanup_t_int512(value))
+            }
+
+            function abi_encode_tuple_t_int512__to_t_int512__fromStack(headStart , value0) -> tail {
+                tail := add(headStart, 64)
+
+                abi_encode_t_int512_to_t_int512_fromStack(value0,  add(headStart, 0))
+
+            }
+
             function external_fun_stateVar_10() {
 
                 if callvalue() { revert_error_be32188dd738710e8ecae48fc1f4112ee921f6859083d2f996c0e95db286cbd8() }
                 abi_decode_tuple_(4, calldatasize())
                 let ret_0 :=  getter_fun_stateVar_10()
+                let memPos := allocate_unbounded()
+                let memEnd := abi_encode_tuple_t_int512__to_t_int512__fromStack(memPos , ret_0)
+                return(memPos, sub(memEnd, memPos))
+
+            }
+
+            function external_fun_f_30() {
+
+                if callvalue() { revert_error_be32188dd738710e8ecae48fc1f4112ee921f6859083d2f996c0e95db286cbd8() }
+                abi_decode_tuple_(4, calldatasize())
+                let ret_0 :=  fun_f_30()
                 let memPos := allocate_unbounded()
                 let memEnd := abi_encode_tuple_t_int512__to_t_int512__fromStack(memPos , ret_0)
                 return(memPos, sub(memEnd, memPos))
@@ -1187,7 +1186,7 @@ object \"D_72\" {
             }
 
             function panic_error_0x11() {
-                mstore(0, shift_left_256(101074220269617373367210927539073975365457991293713318196265604923637492613120))
+                mstore(0, shift_left_256(8819236022763919053713525536535853772513988090892892230405306607382896312320))
                 mstore(4, 0x11)
                 revert(0, 0x44)
             }
@@ -1313,7 +1312,7 @@ object \"D_72\" {
             }
 
             function panic_error_0x41() {
-                mstore(0, shift_left_256(101074220269617373367210927539073975365457991293713318196265604923637492613120))
+                mstore(0, shift_left_256(8819236022763919053713525536535853772513988090892892230405306607382896312320))
                 mstore(4, 0x41)
                 revert(0, 0x44)
             }
@@ -1377,7 +1376,7 @@ object \"D_72\" {
                 let expr_45_address := address()
                 /// @src 0:410:416  \"this.f\"
                 let expr_46_address := convert_t_contract$_C_$54_to_t_address(expr_45_address)
-                let expr_46_functionSelector := 0x26121ff0
+                let expr_46_functionSelector := 0x683a9e97
                 /// @src 0:410:418  \"this.f()\"
 
                 // storage for arguments and returned data
@@ -1450,7 +1449,7 @@ object \"D_72\" {
             let newFreePtr := add(_1, and(add(argSize, 63), not(63)))
             if or(gt(newFreePtr, sub(shl(64, 1), 1)), lt(newFreePtr, _1))
             {
-                mstore(/** @src -1:-1:-1 */ 0, /** @src 1:91:166  \"contract D is C(3)...\" */ shl(480, 0xdf75fb3b))
+                mstore(/** @src -1:-1:-1 */ 0, /** @src 1:91:166  \"contract D is C(3)...\" */ shl(480, 0x137f82bd))
                 mstore(4, 0x41)
                 revert(/** @src -1:-1:-1 */ 0, /** @src 1:91:166  \"contract D is C(3)...\" */ 0x44)
             }
@@ -1469,7 +1468,7 @@ object \"D_72\" {
             let sum := add(/** @src 1:107:108  \"3\" */ 0x03, /** @src 1:91:166  \"contract D is C(3)...\" */ value)
             if and(1, slt(sum, value))
             {
-                mstore(/** @src -1:-1:-1 */ 0, /** @src 1:91:166  \"contract D is C(3)...\" */ shl(480, 0xdf75fb3b))
+                mstore(/** @src -1:-1:-1 */ 0, /** @src 1:91:166  \"contract D is C(3)...\" */ shl(480, 0x137f82bd))
                 mstore(4, 0x11)
                 revert(/** @src -1:-1:-1 */ 0, /** @src 1:91:166  \"contract D is C(3)...\" */ 0x44)
             }
@@ -1493,7 +1492,13 @@ object \"D_72\" {
                 if iszero(lt(calldatasize(), 4))
                 {
                     switch shr(480, calldataload(0))
-                    case 0x26121ff0 {
+                    case 0x4d26ef9b {
+                        if callvalue() { revert(0, 0) }
+                        if slt(add(calldatasize(), not(3)), 0) { revert(0, 0) }
+                        mstore(_1, sload(0))
+                        return(_1, 64)
+                    }
+                    case 0x683a9e97 {
                         if callvalue() { revert(0, 0) }
                         if slt(add(calldatasize(), not(3)), 0) { revert(0, 0) }
                         /// @src 0:297:305  \"immutVar\"
@@ -1502,40 +1507,33 @@ object \"D_72\" {
                         let sum := add(/** @src 0:124:126  \"41\" */ 0x29, /** @src 1:91:166  \"contract D is C(3)...\" */ _3)
                         if and(1, slt(sum, _3))
                         {
-                            mstore(0, shl(480, 0xdf75fb3b))
+                            mstore(0, shl(480, 0x137f82bd))
                             mstore(4, 0x11)
                             revert(0, 0x44)
                         }
-                        mstore(_1, sum)
-                        return(_1, 64)
+                        let memPos := mload(_2)
+                        mstore(memPos, sum)
+                        return(memPos, 64)
                     }
-                    case 0x793816ec {
+                    case 0x9d32b229 {
                         if callvalue() { revert(0, 0) }
                         if slt(add(calldatasize(), not(3)), 0) { revert(0, 0) }
                         let _4 := sload(0)
-                        let memPos := mload(_2)
-                        mstore(memPos, _4)
-                        return(memPos, 64)
-                    }
-                    case 0x9942ec6f {
-                        if callvalue() { revert(0, 0) }
-                        if slt(add(calldatasize(), not(3)), 0) { revert(0, 0) }
-                        let _5 := sload(0)
-                        if eq(_5, sub(shl(511, 1), 1))
+                        if eq(_4, sub(shl(511, 1), 1))
                         {
-                            mstore(0, shl(480, 0xdf75fb3b))
+                            mstore(0, shl(480, 0x137f82bd))
                             mstore(4, 0x11)
                             revert(0, 0x44)
                         }
-                        let ret := add(_5, 1)
+                        let ret := add(_4, 1)
                         sstore(0, ret)
                         /// @src 0:410:418  \"this.f()\"
-                        let _6 := /** @src 1:91:166  \"contract D is C(3)...\" */ mload(_2)
+                        let _5 := /** @src 1:91:166  \"contract D is C(3)...\" */ mload(_2)
                         /// @src 0:410:418  \"this.f()\"
-                        mstore(_6, /** @src 1:91:166  \"contract D is C(3)...\" */ shl(484, 0x026121ff))
+                        mstore(_5, /** @src 1:91:166  \"contract D is C(3)...\" */ shl(480, 0x683a9e97))
                         /// @src 0:410:418  \"this.f()\"
-                        let _7 := staticcall(gas(), /** @src 0:410:414  \"this\" */ address(), /** @src 0:410:418  \"this.f()\" */ _6, /** @src 1:91:166  \"contract D is C(3)...\" */ 4, /** @src 0:410:418  \"this.f()\" */ _6, 64)
-                        if iszero(_7)
+                        let _6 := staticcall(gas(), /** @src 0:410:414  \"this\" */ address(), /** @src 0:410:418  \"this.f()\" */ _5, /** @src 1:91:166  \"contract D is C(3)...\" */ 4, /** @src 0:410:418  \"this.f()\" */ _5, 64)
+                        if iszero(_6)
                         {
                             /// @src 1:91:166  \"contract D is C(3)...\"
                             let pos := mload(_2)
@@ -1545,24 +1543,24 @@ object \"D_72\" {
                         /// @src 0:410:418  \"this.f()\"
                         let expr := /** @src 1:91:166  \"contract D is C(3)...\" */ 0
                         /// @src 0:410:418  \"this.f()\"
-                        if _7
+                        if _6
                         {
-                            let _8 := 64
-                            if gt(64, returndatasize()) { _8 := returndatasize() }
+                            let _7 := 64
+                            if gt(64, returndatasize()) { _7 := returndatasize() }
                             /// @src 1:91:166  \"contract D is C(3)...\"
-                            let newFreePtr := add(_6, and(add(_8, 63), not(63)))
-                            if or(gt(newFreePtr, 0xffffffffffffffff), lt(newFreePtr, _6))
+                            let newFreePtr := add(_5, and(add(_7, 63), not(63)))
+                            if or(gt(newFreePtr, 0xffffffffffffffff), lt(newFreePtr, _5))
                             {
-                                mstore(0, shl(480, 0xdf75fb3b))
+                                mstore(0, shl(480, 0x137f82bd))
                                 mstore(4, 0x41)
                                 revert(0, 0x44)
                             }
                             mstore(_2, newFreePtr)
-                            if slt(sub(/** @src 0:410:418  \"this.f()\" */ add(_6, _8), /** @src 1:91:166  \"contract D is C(3)...\" */ _6), /** @src 0:410:418  \"this.f()\" */ 64)
+                            if slt(sub(/** @src 0:410:418  \"this.f()\" */ add(_5, _7), /** @src 1:91:166  \"contract D is C(3)...\" */ _5), /** @src 0:410:418  \"this.f()\" */ 64)
                             /// @src 1:91:166  \"contract D is C(3)...\"
                             { revert(0, 0) }
                             /// @src 0:410:418  \"this.f()\"
-                            expr := /** @src 1:91:166  \"contract D is C(3)...\" */ mload(_6)
+                            expr := /** @src 1:91:166  \"contract D is C(3)...\" */ mload(_5)
                         }
                         /// @src 0:399:418  \"stateVar + this.f()\"
                         let expr_1 := checked_add_int512(ret, expr)
@@ -1573,7 +1571,7 @@ object \"D_72\" {
                         mstore(memPos_1, var)
                         return(memPos_1, /** @src 0:410:418  \"this.f()\" */ 64)
                     }
-                    case /** @src 1:91:166  \"contract D is C(3)...\" */ 0xa00b982b {
+                    case /** @src 1:91:166  \"contract D is C(3)...\" */ 0xe5aeb542 {
                         if callvalue() { revert(0, 0) }
                         if slt(add(calldatasize(), not(3)), 0) { revert(0, 0) }
                         let memPos_2 := mload(_2)
@@ -1591,7 +1589,7 @@ object \"D_72\" {
                 let _2 := slt(x, 0)
                 if or(and(iszero(_2), _1), and(_2, iszero(_1)))
                 {
-                    mstore(0, shl(480, 0xdf75fb3b))
+                    mstore(0, shl(480, 0x137f82bd))
                     mstore(4, 0x11)
                     revert(0, 0x44)
                 }

@@ -36,6 +36,7 @@
 #include <libhyperion/analysis/TypeChecker.h>
 #include <liblangutil/ErrorReporter.h>
 #include <libqrvmasm/LinkerObject.h>
+#include <libhyputil/FunctionSelector.h>
 #include <test/Common.h>
 
 #include <boost/test/unit_test.hpp>
@@ -469,7 +470,8 @@ BOOST_AUTO_TEST_CASE(arithmetic)
 	append({uint8_t(Instruction::JUMPDEST)});
 	size_t const panicDataReturnPatch = appendPush1Placeholder();
 	append({uint8_t(Instruction::PUSH32)});
-	append(util::fromHex("DF75FB3B00000000000000000000000000000000000000000000000000000000"));
+	// The selector of Panic(uint512), left-aligned in 32 bytes.
+	append(toBigEndian(util::selectorFromSignatureU256("Panic(uint512)")));
 	size_t const cleanupEntryPatch = appendPush1Placeholder();
 	append({uint8_t(Instruction::JUMP)});
 

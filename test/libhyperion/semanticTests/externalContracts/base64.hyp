@@ -34,20 +34,20 @@ contract test {
 // gas irOptimized: 457595
 // gas legacy: 1045555
 // gas legacyOptimized: 605616
-// encode_inline_asm(bytes): 0x20, 0 -> FAILURE, hex"df75fb3b", 0x41
-// encode_inline_asm(bytes): 0x20, 1, "f" -> FAILURE, hex"df75fb3b", 0x41
-// encode_inline_asm(bytes): 0x20, 2, "fo" -> FAILURE, hex"df75fb3b", 0x41
-// encode_inline_asm(bytes): 0x20, 3, "foo" -> FAILURE, hex"df75fb3b", 0x41
-// encode_inline_asm(bytes): 0x20, 4, "foob" -> FAILURE, hex"df75fb3b", 0x41
-// encode_inline_asm(bytes): 0x20, 5, "fooba" -> FAILURE, hex"df75fb3b", 0x41
-// encode_inline_asm(bytes): 0x20, 6, "foobar" -> FAILURE, hex"df75fb3b", 0x41
-// encode_no_asm(bytes): 0x20, 0 -> FAILURE, hex"df75fb3b", 0x41
-// encode_no_asm(bytes): 0x20, 1, "f" -> FAILURE, hex"df75fb3b", 0x41
-// encode_no_asm(bytes): 0x20, 2, "fo" -> FAILURE, hex"df75fb3b", 0x41
-// encode_no_asm(bytes): 0x20, 3, "foo" -> FAILURE, hex"df75fb3b", 0x41
-// encode_no_asm(bytes): 0x20, 4, "foob" -> FAILURE, hex"df75fb3b", 0x41
-// encode_no_asm(bytes): 0x20, 5, "fooba" -> FAILURE, hex"df75fb3b", 0x41
-// encode_no_asm(bytes): 0x20, 6, "foobar" -> FAILURE, hex"df75fb3b", 0x41
+// encode_inline_asm(bytes): 0x20, 0 -> FAILURE, hex"137f82bd", 0x41
+// encode_inline_asm(bytes): 0x20, 1, "f" -> FAILURE, hex"137f82bd", 0x41
+// encode_inline_asm(bytes): 0x20, 2, "fo" -> FAILURE, hex"137f82bd", 0x41
+// encode_inline_asm(bytes): 0x20, 3, "foo" -> FAILURE, hex"137f82bd", 0x41
+// encode_inline_asm(bytes): 0x20, 4, "foob" -> FAILURE, hex"137f82bd", 0x41
+// encode_inline_asm(bytes): 0x20, 5, "fooba" -> FAILURE, hex"137f82bd", 0x41
+// encode_inline_asm(bytes): 0x20, 6, "foobar" -> FAILURE, hex"137f82bd", 0x41
+// encode_no_asm(bytes): 0x20, 0 -> FAILURE, hex"137f82bd", 0x41
+// encode_no_asm(bytes): 0x20, 1, "f" -> FAILURE, hex"137f82bd", 0x41
+// encode_no_asm(bytes): 0x20, 2, "fo" -> FAILURE, hex"137f82bd", 0x41
+// encode_no_asm(bytes): 0x20, 3, "foo" -> FAILURE, hex"137f82bd", 0x41
+// encode_no_asm(bytes): 0x20, 4, "foob" -> FAILURE, hex"137f82bd", 0x41
+// encode_no_asm(bytes): 0x20, 5, "fooba" -> FAILURE, hex"137f82bd", 0x41
+// encode_no_asm(bytes): 0x20, 6, "foobar" -> FAILURE, hex"137f82bd", 0x41
 // encode_inline_asm_large()
 // gas irOptimized: 1449619
 // gas legacy: 1584625

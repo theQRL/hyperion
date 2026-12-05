@@ -3,7 +3,7 @@ contract D {
 }
 
 contract C {
-    function f() external pure returns (bytes32) {
+    function f() external pure returns (bytes64) {
         return D.E.selector;
     }
 }

@@ -38,7 +38,7 @@ sub_0: assembly {
       jumpi(tag_2, lt(calldatasize, 0x04))
       shr(0x01e0, calldataload(0x00))
       dup1
-      0x26121ff0
+      0x683a9e97
       eq
       tag_3
       jumpi
@@ -98,7 +98,7 @@ object "C_6" {
                 let selector := shift_right_480_unsigned(calldataload(0))
                 switch selector
 
-                case 0x26121ff0
+                case 0x683a9e97
                 {
                     // f()
 
@@ -187,7 +187,7 @@ object "C_6" {
                 /// @src 0:60:101
                 if iszero(lt(calldatasize(), 4))
                 {
-                    if eq(0x26121ff0, shr(480, calldataload(0)))
+                    if eq(0x683a9e97, shr(480, calldataload(0)))
                     {
                         if callvalue() { revert(0, 0) }
                         if slt(add(calldatasize(), not(3)), 0) { revert(0, 0) }

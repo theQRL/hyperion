@@ -5,5 +5,5 @@ contract C {
     function b() external pure returns (int8) { unchecked { return x; } }
 }
 // ----
-// a() -> FAILURE, hex"df75fb3b", 0x11
+// a() -> FAILURE, hex"137f82bd", 0x11
 // b() -> -128

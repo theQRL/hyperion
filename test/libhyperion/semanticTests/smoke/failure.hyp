@@ -17,7 +17,7 @@ contract C {
 // allowNonExistingFunctions: true
 // ----
 // _() -> FAILURE
-// e() -> FAILURE, hex"08c379a0", 0x40, 0x13, "Transaction failed."
-// f(bool): false -> FAILURE, hex"08c379a0", 0x40, 0
-// g(bool): false -> FAILURE, hex"08c379a0", 0x40, 15, "Value is false."
-// h() -> FAILURE, hex"df75fb3b", 0x01
+// e() -> FAILURE, hex"2b24bd42", 0x40, 0x13, "Transaction failed."
+// f(bool): false -> FAILURE, hex"2b24bd42", 0x40, 0
+// g(bool): false -> FAILURE, hex"2b24bd42", 0x40, 15, "Value is false."
+// h() -> FAILURE, hex"137f82bd", 0x01

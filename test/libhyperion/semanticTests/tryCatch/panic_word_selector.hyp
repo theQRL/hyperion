@@ -25,7 +25,7 @@ contract C {
 
     function rawPanic(uint code, uint size) external pure {
         assembly {
-            mstore(0, shl(480, 0xdf75fb3b))
+            mstore(0, shl(480, 0x137f82bd))
             mstore(4, code)
             revert(0, size)
         }
@@ -41,18 +41,41 @@ contract C {
         }
     }
 
-    function legacyPanic() external pure {
+    // The selectors that earlier versions derived with Keccak-256: 0x4e487b71 for Panic(uint256)
+    // and 0xdf75fb3b for Panic(uint512).
+    function legacyPanic(uint selector) external pure {
         assembly {
-            mstore(0, shl(480, 0x4e487b71))
+            mstore(0, shl(480, selector))
             mstore(4, 0x11)
             revert(0, 0x44)
         }
     }
 
-    function catchLegacyPanic() external returns (uint) {
-        try this.legacyPanic() {
+    function catchLegacyPanic(uint selector) external returns (uint) {
+        try this.legacyPanic(selector) {
             assert(false);
         } catch Panic(uint) {
+            assert(false);
+        } catch (bytes memory reason) {
+            return reason.length;
+        }
+    }
+
+    // The selector of Error(string) that earlier versions derived with Keccak-256.
+    function legacyError() external pure {
+        assembly {
+            mstore(0, shl(480, 0x08c379a0))
+            mstore(4, 0x40)
+            mstore(0x44, 7)
+            mstore(0x84, "failure")
+            revert(0, 0xc4)
+        }
+    }
+
+    function catchLegacyError() external returns (uint) {
+        try this.legacyError() {
+            assert(false);
+        } catch Error(string memory) {
             assert(false);
         } catch (bytes memory reason) {
             return reason.length;
@@ -62,10 +85,10 @@ contract C {
 // ====
 // compileViaYul: also
 // ----
-// fail(uint512): 0 -> FAILURE, hex"df75fb3b", 0x01
-// fail(uint512): 1 -> FAILURE, hex"df75fb3b", 0x11
-// fail(uint512): 2 -> FAILURE, hex"df75fb3b", 0x31
-// fail(uint512): 3 -> FAILURE, hex"08c379a0", 0x40, 7, "failure"
+// fail(uint512): 0 -> FAILURE, hex"137f82bd", 0x01
+// fail(uint512): 1 -> FAILURE, hex"137f82bd", 0x11
+// fail(uint512): 2 -> FAILURE, hex"137f82bd", 0x31
+// fail(uint512): 3 -> FAILURE, hex"2b24bd42", 0x40, 7, "failure"
 // catchPanic(uint512): 0 -> 0x01
 // catchPanic(uint512): 1 -> 0x11
 // catchPanic(uint512): 2 -> 0x31
@@ -75,4 +98,7 @@ contract C {
 // catchRawPanic(uint512,uint512): 0x11, 0x24 -> false, 0x24
 // catchRawPanic(uint512,uint512): 0x11, 0x43 -> false, 0x43
 // catchRawPanic(uint512,uint512): 0x11, 0x45 -> true, 0x11
-// catchLegacyPanic() -> 0x44
+// catchLegacyPanic(uint512): 0x4e487b71 -> 0x44
+// catchLegacyPanic(uint512): 0xdf75fb3b -> 0x44
+// catchLegacyPanic(uint512): 0x137f82bd -> FAILURE, hex"137f82bd", 0x01
+// catchLegacyError() -> 0xc4

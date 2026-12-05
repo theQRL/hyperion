@@ -10,12 +10,12 @@ contract C {
     }
 }
 // ----
-// test_boundary_check(uint256,uint256): 10, 11 -> FAILURE, hex"df75fb3b", 0x32
+// test_boundary_check(uint256,uint256): 10, 11 -> FAILURE, hex"137f82bd", 0x32
 // test_boundary_check(uint256,uint256): 10, 9 -> 0
-// test_boundary_check(uint256,uint256): 1, 9 -> FAILURE, hex"df75fb3b", 0x32
-// test_boundary_check(uint256,uint256): 1, 1 -> FAILURE, hex"df75fb3b", 0x32
-// test_boundary_check(uint256,uint256): 10, 10 -> FAILURE, hex"df75fb3b", 0x32
-// test_boundary_check(uint256,uint256): 256, 256 -> FAILURE, hex"df75fb3b", 0x32
+// test_boundary_check(uint256,uint256): 1, 9 -> FAILURE, hex"137f82bd", 0x32
+// test_boundary_check(uint256,uint256): 1, 1 -> FAILURE, hex"137f82bd", 0x32
+// test_boundary_check(uint256,uint256): 10, 10 -> FAILURE, hex"137f82bd", 0x32
+// test_boundary_check(uint256,uint256): 256, 256 -> FAILURE, hex"137f82bd", 0x32
 // gas irOptimized: 147600
 // gas legacy: 145787
 // gas legacyOptimized: 121484
@@ -23,5 +23,5 @@ contract C {
 // gas irOptimized: 149744
 // gas legacy: 148091
 // gas legacyOptimized: 123699
-// test_boundary_check(uint256,uint256): 256, 0xFFFF -> FAILURE, hex"df75fb3b", 0x32
+// test_boundary_check(uint256,uint256): 256, 0xFFFF -> FAILURE, hex"137f82bd", 0x32
 // test_boundary_check(uint256,uint256): 256, 2 -> 0

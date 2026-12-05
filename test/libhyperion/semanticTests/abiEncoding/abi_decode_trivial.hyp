@@ -4,4 +4,4 @@ contract C {
     }
 }
 // ----
-// f(bytes): 0x20, 0x20, 0x21 -> FAILURE, hex"df75fb3b", 0x41
+// f(bytes): 0x20, 0x20, 0x21 -> FAILURE, hex"137f82bd", 0x41

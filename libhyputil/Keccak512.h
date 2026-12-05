@@ -28,4 +28,7 @@ h512 keccak512(bytesConstRef _input);
 
 inline h512 keccak512(bytes const& _input) { return keccak512(bytesConstRef(&_input)); }
 
+/// Calculate legacy Keccak-512 of the given string, e.g. of a signature.
+inline h512 keccak512(std::string const& _input) { return keccak512(bytesConstRef(_input)); }
+
 }

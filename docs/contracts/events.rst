@@ -27,7 +27,7 @@ You can add the attribute ``indexed`` to up to three parameters which adds them
 to a special data structure known as :ref:`"topics" <abi_events>` instead of
 the data part of the log.
 A topic can only hold a single VM word (64 bytes) so if you use a :ref:`reference type
-<reference-types>` for an indexed argument, the Keccak-256 hash of the value is stored
+<reference-types>` for an indexed argument, the Keccak-512 hash of the value is stored
 as a topic instead.
 
 All parameters without the ``indexed`` attribute are :ref:`ABI-encoded <ABI>`
@@ -79,8 +79,8 @@ four indexed arguments rather than three.
 Members of Events
 =================
 
-- ``event.selector``: For non-anonymous events, this is a ``bytes32`` value
-  containing the ``keccak256`` hash of the event signature, as used in the default topic.
+- ``event.selector``: For non-anonymous events, this is a ``bytes64`` value
+  containing the ``keccak512`` hash of the event signature, as used in the default topic.
 
 
 Example

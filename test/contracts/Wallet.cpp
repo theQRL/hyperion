@@ -21,6 +21,7 @@
  * Tests for a (comparatively) complex multisig wallet contract.
  */
 
+#include <libhyputil/Keccak256.h>
 #include <libhyputil/LazyInit.h>
 
 #include <string>

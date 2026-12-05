@@ -18,12 +18,12 @@ contract Medium {
 //   executionCost: 109
 //   totalCost: 126909
 // external:
-//   a(): 2259
-//   b(uint512): 4618
-//   f1(uint512): 46884
-//   f2(uint512): 24695
-//   f3(uint512): 24805
-//   g0(uint512): 339
-//   g7(uint512): 24737
-//   g8(uint512): 24715
-//   g9(uint512): 24627
+//   a(): 2391
+//   b(uint512): 4574
+//   f1(uint512): 46840
+//   f2(uint512): 24783
+//   f3(uint512): 24651
+//   g0(uint512): 427
+//   g7(uint512): 24649
+//   g8(uint512): 24693
+//   g9(uint512): 24671

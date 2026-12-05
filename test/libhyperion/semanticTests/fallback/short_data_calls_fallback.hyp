@@ -1,17 +1,17 @@
 contract A {
     uint public x;
-    // Signature is d88e0b00
-    function fow() public { x = 3; }
+    // Signature is eb1db300
+    function adn() public { x = 3; }
     fallback () external { x = 2; }
 }
 // ----
-// (): hex"d88e0b"
+// (): hex"eb1db3"
 // x() -> 2
-// (): hex"d88e0b00"
+// (): hex"eb1db300"
 // x() -> 3
-// (): hex"d88e"
+// (): hex"eb1d"
 // x() -> 2
-// (): hex"d88e0b00"
+// (): hex"eb1db300"
 // x() -> 3
-// (): hex"d8"
+// (): hex"eb"
 // x() -> 2

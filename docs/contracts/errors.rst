@@ -56,7 +56,7 @@ More specifically, an error instance is ABI-encoded in the same way as
 a function call to a function of the same name and types would be
 and then used as the return data in the ``revert`` opcode.
 This means that the data consists of a 4-byte selector followed by :ref:`ABI-encoded<abi>` data.
-The selector consists of the first four bytes of the keccak256-hash of the signature of the error type.
+The selector consists of the first four bytes of the keccak512-hash of the signature of the error type.
 
 .. note::
     It is possible for a contract to revert
