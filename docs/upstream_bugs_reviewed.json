@@ -1,13 +1,24 @@
 [
     {
+        "uid": "SOL-2026-9",
+        "name": "ABIDecodeStaticArrayMemoryAliasing",
+        "announced": "2026-11-25",
+        "reviewed": "2026-12-06",
+        "notAffected": "The bug needs ABI coder v1, which Hyperion does not have: pragma abicoder v1 is an error, and the legacy code generator decodes with the same functions as code compiled via IR. A statically sized array decoded from a bytes value in memory is a copy in both code generators."
+    },
+    {
         "uid": "SOL-2026-8",
         "name": "OverlappingRecursiveStorageStructCopyCorruption",
-        "announced": "2026-11-19"
+        "announced": "2026-11-19",
+        "reviewed": "2026-12-06",
+        "hyperion": "HYP-2026-12"
     },
     {
         "uid": "SOL-2026-8",
         "name": "OverlappingRecursiveStorageStructCopyCorruptionViaIR",
-        "announced": "2026-11-19"
+        "announced": "2026-11-19",
+        "reviewed": "2026-12-06",
+        "hyperion": "HYP-2026-12"
     },
     {
         "uid": "SOL-2026-7",

@@ -1,6 +1,7 @@
 {
     "0.0.1": {
         "bugs": [
+            "OverlappingRecursiveStorageStructCopyCorruption",
             "DepositRootStorageArgumentReadAfterLaterArguments",
             "ReturndatacopyWithStaleSizeRemoved",
             "UnsetPackedInternalFunctionPointerJumpsToZero",
@@ -15,6 +16,7 @@
     },
     "0.0.2": {
         "bugs": [
+            "OverlappingRecursiveStorageStructCopyCorruption",
             "DepositRootStorageArgumentReadAfterLaterArguments",
             "ReturndatacopyWithStaleSizeRemoved",
             "UnsetPackedInternalFunctionPointerJumpsToZero",
@@ -29,6 +31,7 @@
     },
     "0.1.0": {
         "bugs": [
+            "OverlappingRecursiveStorageStructCopyCorruption",
             "DepositRootStorageArgumentReadAfterLaterArguments",
             "ReturndatacopyWithStaleSizeRemoved",
             "UnsetPackedInternalFunctionPointerJumpsToZero",
@@ -43,6 +46,7 @@
     },
     "0.2.0": {
         "bugs": [
+            "OverlappingRecursiveStorageStructCopyCorruption",
             "DepositRootStorageArgumentReadAfterLaterArguments",
             "ReturndatacopyWithStaleSizeRemoved",
             "UnsetPackedInternalFunctionPointerJumpsToZero",
@@ -58,7 +62,15 @@
         "released": "2026-10-19"
     },
     "0.3.1": {
-        "bugs": [],
+        "bugs": [
+            "OverlappingRecursiveStorageStructCopyCorruption"
+        ],
         "released": "2026-11-13"
+    },
+    "0.4.0": {
+        "bugs": [
+            "OverlappingRecursiveStorageStructCopyCorruption"
+        ],
+        "released": "2026-12-06"
     }
 }

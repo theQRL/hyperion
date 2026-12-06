@@ -1,5 +1,14 @@
 [
     {
+        "uid": "HYP-2026-12",
+        "name": "OverlappingRecursiveStorageStructCopyCorruption",
+        "summary": "Overwriting a recursive struct in storage with a struct nested inside it silently corrupts storage.",
+        "description": "A recursive struct refers to its own type through a mapping or a dynamically sized array. This bug affects the dynamically sized array case. In storage, such a struct can contain other structs of the same type as elements of its array. When the target of a storage-to-storage copy contains the source, the copy silently produces incorrect values. A storage struct is copied member by member in declaration order, and a storage array element by element. Copying the array member resizes the target's array and rewrites or clears its data area, which destroys the source before the copy has finished reading it. Data of the elements nested in the source is therefore lost, and any source member read after the array copy comes back zeroed. The position of the array member in the struct only determines which other members are copied before it and therefore survive. The affected operations are struct assignment and array assignment in which the target contains the source, such as ``root = root.children[0]`` and ``root.children = root.children[0].children``. Copies in the opposite direction, in which the source contains the target, are not affected: they do not terminate, and the call fails. Both code generators are affected, independently of optimizer settings. No release fixes the bug yet. Code compiled via IR can avoid it by copying the source to memory first and assigning from the copy. The legacy code generator cannot copy such a struct from memory to storage. Inherited from Solidity 0.8.23: upstream SOL-2026-8, fixed in Solidity 0.8.39.",
+        "link": "https://blog.soliditylang.org/2026/11/19/overlapping-recursive-storage-struct-copy-corruption-bug/",
+        "introduced": "0.0.1",
+        "severity": "medium"
+    },
+    {
         "uid": "HYP-2026-11",
         "name": "DepositRootStorageArgumentReadAfterLaterArguments",
         "summary": "``depositroot`` reads a storage ``bytes`` argument only after evaluating the later arguments, so a side effect of a later argument changes the data it hashes, while the SMTChecker assumes the data as it was when the argument was evaluated.",
