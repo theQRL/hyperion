@@ -101,17 +101,22 @@ topic, has to use the new hashes.
 Storage Layout
 --------------
 
-The slot of a mapping value is ``keccak512(h(k) . p)`` and the data of a dynamic array, ``bytes`` or
-``string`` starts at ``keccak512(p)``, where the slot ``p`` is hashed as a 64-byte word and all
-64 bytes of the hash are the slot (see :ref:`mapping and dynamic array layout
-<storage-hashed-encoding>`). It was a Keccak-256 hash.
+The slot of a mapping value is ``keccak512(h(k) . p)`` and the data of a dynamic array starts at
+``keccak512(p)``, where the slot ``p`` is hashed as a 64-byte word and all 64 bytes of the hash are
+the slot (see :ref:`mapping and dynamic array layout <storage-hashed-encoding>`). It was a
+Keccak-256 hash. A ``bytes`` or ``string`` of 64 bytes or more keeps its data at ``keccak512(p)``
+too. A shorter one is kept in the slot ``p`` itself, together with its length, as before.
 
 - The same source reads and writes other slots than code compiled by an earlier version. Code
   behind a proxy cannot be replaced by a build of 0.4.0 that is to keep the old storage.
-- Inline assembly that computes the slot of a mapping value has to use ``keccak512(0, 0x80)`` on two
-  64-byte words in memory, ``h(k)`` at offset ``0`` and ``p`` at offset ``0x40``. For the data of a
-  dynamic array it is ``keccak512(0, 0x40)`` on the slot ``p`` at offset ``0``. In both cases the
-  whole result is the slot.
+- Inline assembly that computes the slot of a mapping value has to use Keccak-512, and the whole
+  result is the slot. For a key of a value type it is ``keccak512(0, 0x80)`` on two 64-byte words
+  in memory, the padded key at offset ``0`` and ``p`` at offset ``0x40``. For a ``string`` or
+  ``bytes`` key, the key is not padded: ``p`` follows right after its data, and the hash is taken
+  over the length of the data plus 64 bytes.
+- For the data of a dynamic array it is ``keccak512(0, 0x40)`` on the slot ``p`` at offset ``0``.
+  The same holds for a ``bytes`` or ``string`` of 64 bytes or more, and only for those: check the
+  lowest bit of the value in ``p``, which is set for them, before you read from the hashed slot.
 - A slot at or above ``2**256`` is a slot of its own now, where the chain used the low 256 bits of
   it. The run-time check that a derived slot lies below ``2**256``, and its ``Panic(0x32)``, are
   gone. In inline assembly, two keys that differ only above bit 255 address two slots.

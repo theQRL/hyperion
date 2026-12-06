@@ -11,7 +11,7 @@ contract C {
             bytes4(bytes8(bytes32(keccak256(signature))))
         );
     }
-    function noWarning(bytes memory signature) public pure returns (bytes4, bytes4, bytes4, bytes32, bytes8) {
+    function noWarning(bytes memory signature) public pure returns (bytes4, bytes4, bytes4, bytes32, bytes8, bytes4) {
         bytes32 hash = keccak256(signature);
         return (
             bytes4(keccak512("g(uint256)")),
@@ -19,7 +19,9 @@ contract C {
             // A hash that was kept in a variable is not reported.
             bytes4(hash),
             bytes32(keccak256(signature)),
-            bytes8(keccak256(signature))
+            bytes8(keccak256(signature)),
+            // These are not the first four bytes of the hash: the conversion to bytes2 cuts it first.
+            bytes4(bytes2(keccak256(signature)))
         );
     }
 }

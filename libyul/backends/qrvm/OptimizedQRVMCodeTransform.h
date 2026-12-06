@@ -85,9 +85,10 @@ private:
 	/// Sets the source locations to the one in @a _debugData.
 	void createStackLayout(std::shared_ptr<DebugData const> _debugData, Stack _targetStack);
 
-	/// Reports an error, once per function, if m_stack has more slots than the stack of the QRVM:
-	/// code that needs that many slots in a single function cannot run.
-	void checkStackLimit(langutil::SourceLocation const& _location);
+	/// Reports an error, once per function, if m_stack together with @a _slotsToPush further slots
+	/// has more slots than the stack of the QRVM: code that needs that many slots in a single
+	/// function cannot run.
+	void checkStackLimit(langutil::SourceLocation const& _location, size_t _slotsToPush = 0);
 
 	/// Generate code for the given block @a _block.
 	/// Expects the current stack layout m_stack to be a stack layout that is compatible with the

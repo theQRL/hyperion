@@ -61,7 +61,8 @@ namespace
 {
 
 /// @returns true if @a _expression is a call of ``keccak256``, also inside parentheses and
-/// conversions to fixed-size bytes types, as in ``bytes32(keccak256(...))``.
+/// conversions to fixed-size bytes types of four bytes or more, as in ``bytes32(keccak256(...))``.
+/// A narrower type, as in ``bytes2(keccak256(...))``, does not keep the first four bytes of the hash.
 bool isKeccak256Hash(Expression const& _expression)
 {
 	Expression const* expression = &_expression;
@@ -84,7 +85,8 @@ bool isKeccak256Hash(Expression const& _expression)
 			if (
 				call->arguments().size() != 1 ||
 				!call->annotation().type ||
-				call->annotation().type->category() != Type::Category::FixedBytes
+				call->annotation().type->category() != Type::Category::FixedBytes ||
+				dynamic_cast<FixedBytesType const&>(*call->annotation().type).numBytes() < 4
 			)
 				return false;
 			expression = call->arguments().front().get();
