@@ -4084,8 +4084,9 @@ BOOST_AUTO_TEST_CASE(member_and_index_chain_near_parser_recursion_limit)
 	m_compileViaYul = false;
 	compileAndCheck(590);
 
-	// The IR code generator gives every access two variables. The optimizer removes them. Without
-	// it they stay on the stack until the end of the function, and the stack of the QRVM has
+	// Every access is a call that takes the result of the one before it. Without the optimizer,
+	// the code generated via IR puts the return label and the literal argument of each of these
+	// calls on the stack before the first one, two slots a pair, and the stack of the QRVM has
 	// 1024 slots: the whole chain is a compile-time error then (see the command-line test
 	// via_ir_function_exceeds_stack_limit). 500 pairs still fit, and are more than the stack layout
 	// generator could handle when it gave up after 1000 steps, at 498 pairs.

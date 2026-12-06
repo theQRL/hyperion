@@ -38,7 +38,7 @@ Compiler Features:
  * Type Checker: Warn about a conversion of a `keccak256` hash to `bytes4`, as in `bytes4(keccak256("f(uint256)"))` and `bytes4(bytes32(keccak256(signature)))`. That was the selector of a function before selectors were derived with Keccak-512, and no function has it now. A hash that was first kept in a variable is not reported.
 
 Bugfixes:
- * Yul IR Code Generation: Fix an internal compiler error ("Could not create stack layout after 1000 iterations") in code generation via IR without the optimizer for a function that keeps a very large number of variables on the stack, such as one with a chain of about 500 member and index accesses. The limit on the steps of stack shuffling grows with the size of the stack now.
+ * Yul IR Code Generation: Fix an internal compiler error ("Could not create stack layout after 1000 iterations") in code generation via IR without the optimizer for a function with a very long chain of calls that each take the result of the one before, such as a chain of about 500 member and index accesses. The limit on the steps of stack shuffling grows with the size of the stack now.
  * Yul IR Code Generation: Report an error for a function that needs more than the 1024 stack slots of the QRVM on its own. Such a function could only fail when it ran.
 
 Build System:
