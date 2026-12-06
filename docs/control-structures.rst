@@ -619,11 +619,16 @@ if the condition is not met.
 The ``assert`` function creates an error of type ``Panic(uint512)``.
 The same error is created by the compiler in certain situations as listed below.
 
-Its ABI payload is the four-byte selector ``0xdf75fb3b`` followed by a 64-byte
-unsigned error code. Contracts compiled by Hyperion 0.2.0 use the older
-``Panic(uint256)`` selector ``0x4e487b71`` with the same payload length.
-``catch Panic(uint code)`` recognizes the new selector; errors with the older
-selector can be handled by a low-level ``catch (bytes memory reason)`` clause.
+Its ABI payload is the four-byte selector ``0x137f82bd`` followed by a 64-byte
+unsigned error code. The selector is the first four bytes of the Keccak-512 hash
+of ``Panic(uint512)``. Contracts compiled by earlier versions use selectors that
+were derived with Keccak-256, with the same payload length: ``0xdf75fb3b`` for
+``Panic(uint512)``, and ``0x4e487b71`` for the ``Panic(uint256)`` of Hyperion 0.2.0.
+Likewise the selector of ``Error(string)`` is ``0x2b24bd42``, where earlier
+versions use ``0x08c379a0``.
+``catch Panic(uint code)`` and ``catch Error(string memory reason)`` recognize the
+new selectors only; errors with an older selector can be handled by a low-level
+``catch (bytes memory reason)`` clause.
 
 Assert should only be used to test for internal
 errors, and to check invariants. Properly functioning code should
@@ -800,7 +805,7 @@ In the above example, ``revert("Not enough Quanta provided.");`` returns the fol
 
 .. code::
 
-    0x08c379a0                                                         // Function selector for Error(string)
+    0x2b24bd42                                                         // Function selector for Error(string)
     0x0000000000000000000000000000000000000000000000000000000000000020 // Data offset
     0x000000000000000000000000000000000000000000000000000000000000001a // String length
     0x4e6f7420656e6f7567682045746865722070726f76696465642e000000000000 // String data

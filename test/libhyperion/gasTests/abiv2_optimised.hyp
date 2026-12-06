@@ -17,13 +17,13 @@ contract C {
 // optimize-yul: true
 // ----
 // creation:
-//   codeDepositCost: 630000
+//   codeDepositCost: 630800
 //   executionCost: 353
-//   totalCost: 630353
+//   totalCost: 631153
 // external:
-//   a(): 2283
-//   b(uint512): 4597
-//   f1(uint512): 304
+//   a(): 2337
+//   b(uint512): 4653
+//   f1(uint512): 271
 //   f2(uint512[],string[],uint16,address): infinite
 //   f3(uint16[],string[],uint16,address): infinite
 //   f4(uint32[],string[12],bytes[2][],address): infinite

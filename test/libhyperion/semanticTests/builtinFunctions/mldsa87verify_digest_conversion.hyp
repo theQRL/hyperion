@@ -160,27 +160,27 @@ contract C {
 // compileViaYul: also
 // ----
 // widened1(bytes1): left(0x42) -> true, false
-// gas ir: 293480
-// gas irOptimized: 294327
-// gas legacy: 292132
-// gas legacyOptimized: 289852
+// gas ir: 278368
+// gas irOptimized: 279719
+// gas legacy: 275458
+// gas legacyOptimized: 274784
 // widened1(bytes1): left(0x47) -> false, false
-// gas ir: 293480
-// gas irOptimized: 294327
-// gas legacy: 292132
-// gas legacyOptimized: 289852
+// gas ir: 278368
+// gas irOptimized: 279719
+// gas legacy: 275458
+// gas legacyOptimized: 274784
 // widened32(bytes32): left(0x42) -> true, false
-// gas ir: 293482
-// gas irOptimized: 294283
-// gas legacy: 292076
-// gas legacyOptimized: 289796
+// gas ir: 278370
+// gas irOptimized: 279675
+// gas legacy: 275402
+// gas legacyOptimized: 274728
 // widened32(bytes32): left(0x4201) -> false, false
-// gas ir: 293494
-// gas irOptimized: 294295
-// gas legacy: 292088
-// gas legacyOptimized: 289808
+// gas ir: 278382
+// gas irOptimized: 279687
+// gas legacy: 275414
+// gas legacyOptimized: 274740
 // literal() -> true, false
-// gas ir: 292831
-// gas irOptimized: 293811
-// gas legacy: 291557
-// gas legacyOptimized: 289411
+// gas ir: 277719
+// gas irOptimized: 279224
+// gas legacy: 274883
+// gas legacyOptimized: 274343

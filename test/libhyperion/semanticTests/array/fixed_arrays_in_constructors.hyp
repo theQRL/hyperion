@@ -9,8 +9,8 @@ contract Creator {
 }
 // ----
 // constructor(): 1, 2, 3, 4 ->
-// gas irOptimized: 126363
+// gas irOptimized: 126845
 // gas legacy: 181885
-// gas legacyOptimized: 128709
+// gas legacyOptimized: 130048
 // r() -> 4
 // ch() -> 3

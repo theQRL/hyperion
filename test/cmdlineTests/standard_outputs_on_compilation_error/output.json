@@ -38,7 +38,7 @@
                 {
                     "methodIdentifiers":
                     {
-                        "x()": "0c55699c"
+                        "x()": "39056219"
                     }
                 },
                 "storageLayout":
@@ -116,7 +116,7 @@
                         [
                             {
                                 "constant": false,
-                                "functionSelector": "0c55699c",
+                                "functionSelector": "39056219",
                                 "id": 3,
                                 "mutability": "immutable",
                                 "name": "x",

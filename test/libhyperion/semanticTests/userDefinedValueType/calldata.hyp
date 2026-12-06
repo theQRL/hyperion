@@ -49,13 +49,13 @@ contract C {
 }
 // ----
 // test_f() -> true
-// gas irOptimized: 122078
-// gas legacy: 125127
-// gas legacyOptimized: 122709
+// gas irOptimized: 121173
+// gas legacy: 125283
+// gas legacyOptimized: 122080
 // test_g() -> true
-// gas irOptimized: 106215
-// gas legacy: 112109
-// gas legacyOptimized: 106964
+// gas irOptimized: 105170
+// gas legacy: 112325
+// gas legacyOptimized: 105905
 // addresses(uint512): 0 -> 0x18
 // addresses(uint512): 1 -> 0x19
 // addresses(uint512): 3 -> 0x1b

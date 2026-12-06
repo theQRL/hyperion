@@ -278,7 +278,7 @@ Special Functions
 .. _receive-quanta-function:
 
 Receive Quanta Function
-----------------------
+-----------------------
 
 A contract can have at most one ``receive`` function, declared using
 ``receive() external payable { ... }``

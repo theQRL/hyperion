@@ -1,0 +1,25 @@
+contract C {
+    event E(uint indexed a, string b);
+    event F();
+
+    function f() public pure {
+        // The selector of an event is the whole Keccak-512 hash of its signature.
+        assert(E.selector == 0x284deab3bcfc56b21333acfcf67939404abe472eab2b26b1b90c0361d64e06ee8f711595a73cd7fa69fae45de8a1a0c2d2a5264d88e404a3164d2ff9e79326cd);
+        assert(bytes4(E.selector) == 0x284deab3);
+        assert(E.selector != F.selector);
+    }
+    function g() public pure {
+        // Fails: only the first four bytes of the hash are set here.
+        assert(E.selector == bytes64(bytes4(0x284deab3)));
+    }
+    function h() public pure {
+        // Fails.
+        assert(E.selector == F.selector);
+    }
+}
+// ====
+// SMTEngine: all
+// ----
+// Warning 6328: (551-600): CHC: Assertion violation happens here.\nCounterexample:\n\n\nTransaction trace:\nC.constructor()\nC.g()
+// Warning 6328: (665-697): CHC: Assertion violation happens here.\nCounterexample:\n\n\nTransaction trace:\nC.constructor()\nC.h()
+// Info 1391: CHC: 3 verification condition(s) proved safe! Enable the model checker option "show proved safe" to see all of them.

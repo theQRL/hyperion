@@ -7,4 +7,4 @@ contract C {
 }
 // ----
 // a() -> 0x90
-// b() -> FAILURE, hex"df75fb3b", 0x11
+// b() -> FAILURE, hex"137f82bd", 0x11

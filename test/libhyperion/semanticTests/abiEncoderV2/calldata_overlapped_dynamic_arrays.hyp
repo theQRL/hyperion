@@ -29,13 +29,15 @@ contract C {
 // f_encode(uint512[],uint512[2]): 0x20, 1, 2 -> FAILURE
 // f_encode(uint512[],uint512[2]): 0x40, 1, 2, 5, 6 -> 0x40, 0x0140, 0xc0, 1, 2, 1, 2
 // f_encode(uint512[],uint512[2]): 0x40, 1, 2, 5 -> 0x40, 0x0140, 0xc0, 1, 2, 1, 2
-// f_which(uint512[],uint512[2],uint512): 0x40, 1, 2, 1, 5 -> FAILURE, hex"df75fb3b", 0x32
-// f_which(uint512[],uint512[2],uint512): 0x40, 1, 2, 1, 5, 6 -> FAILURE, hex"df75fb3b", 0x32
-// f_which(uint512[],uint512[2],uint512): 0x40, 1, 2, 1 -> FAILURE, hex"df75fb3b", 0x32
+// f_which(uint512[],uint512[2],uint512): 0x40, 1, 2, 1, 5 -> FAILURE, hex"137f82bd", 0x32
+// f_which(uint512[],uint512[2],uint512): 0x40, 1, 2, 1, 5, 6 -> FAILURE, hex"137f82bd", 0x32
+// f_which(uint512[],uint512[2],uint512): 0x40, 1, 2, 1 -> FAILURE, hex"137f82bd", 0x32
 // f_storage(uint512[],uint512[2]): 0x20, 1, 2 -> FAILURE
 // gas irOptimized: 111642
 // gas legacy: 112944
 // gas legacyOptimized: 112092
 // f_storage(uint512[],uint512[2]): 0x40, 1, 2, 5, 6 -> 0x40, 0xc0, 0x40, 1, 2
-// gas legacy: 114932
+// gas irOptimized: 112327
+// gas legacy: 114768
+// gas legacyOptimized: 112663
 // f_storage(uint512[],uint512[2]): 0x40, 1, 2, 5 -> 0x40, 0xc0, 0x40, 1, 2

@@ -20,4 +20,4 @@ contract C {
 // compileViaYulReason: Legacy code generation does not implement this nested array or struct copy.
 // ----
 // f() -> 10, 11, 12
-// gas irOptimized: 118362
+// gas irOptimized: 111828

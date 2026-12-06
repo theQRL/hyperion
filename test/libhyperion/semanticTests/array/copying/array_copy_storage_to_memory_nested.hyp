@@ -15,6 +15,6 @@ contract C {
 }
 // ----
 // f() -> 0x40, 2, 0x80, 0x0140, 2, 0, 1, 2, 2, 3
-// gas irOptimized: 161624
-// gas legacy: 162317
-// gas legacyOptimized: 159934
+// gas irOptimized: 161658
+// gas legacy: 162737
+// gas legacyOptimized: 160456

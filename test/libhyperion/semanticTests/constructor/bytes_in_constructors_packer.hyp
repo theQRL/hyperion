@@ -24,6 +24,6 @@ contract Creator {
 }
 // ----
 // f(uint512,bytes): 7, 0x40, 78, "abcdefghijklmnopqrstuvwxyzabcdef", "ghijklmnopqrstuvwxyzabcdefghijkl", "mnopqrstuvwxyz" -> 7, 0x00
-// gas irOptimized: 275102
-// gas legacy: 405883
-// gas legacyOptimized: 291960
+// gas irOptimized: 239801
+// gas legacy: 394550
+// gas legacyOptimized: 250136

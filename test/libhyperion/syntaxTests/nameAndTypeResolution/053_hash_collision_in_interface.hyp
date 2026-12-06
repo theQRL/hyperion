@@ -1,6 +1,6 @@
 contract test {
-    function gsf() public { }
-    function tgeo() public { }
+    function bpes() public { }
+    function dfus() public { }
 }
 // ----
-// TypeError 1860: (0-78): Function signature hash collision for tgeo()
+// TypeError 1860: (0-79): Function signature hash collision for dfus()

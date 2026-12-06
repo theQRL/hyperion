@@ -24,11 +24,11 @@ contract Large {
 }
 // ----
 // creation:
-//   codeDepositCost: 633600
+//   codeDepositCost: 633800
 //   executionCost: 353
-//   totalCost: 633953
+//   totalCost: 634153
 // external:
-//   a(): 2470
+//   a(): 2513
 //   b(uint512): infinite
 //   f0(uint512): infinite
 //   f1(uint512): infinite

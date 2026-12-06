@@ -109,8 +109,8 @@ QRVMHost::QRVMHost(langutil::QRVMVersion _qrvmVersion, qrvmc::VM& _vm):
 	else
 		assertThrow(false, Exception, "Unsupported QRVM version");
 
-	// This is the value from the merge block.
-	tx_context.block_prev_randao = 0xa86c2e601b6c44eb4848f7d23d9df3113fbcac42041c49cbed5000cb4f118777_bytes64;
+	// go-qrl's prevRandao is 64 bytes, so the value fills the word: SHA-512("prevrandao").
+	tx_context.block_prev_randao = 0x1c10e5f40aa5f30044cc79345ec210639b5eeb322f5be3aa98fd9c943dd2423ac4aafb3441fbdf9e778316626b25eec7ec8c47b7838093a9bfb27936cfdbcddf_bytes64;
 	tx_context.block_gas_limit = 20000000;
 	tx_context.block_coinbase = "Q00000000000000000000000000000000000000000000000000000000000000000000000000000000000000007878787878787878787878787878787878787878"_address;
 	tx_context.tx_gas_price = qrvmc::uint512be{3000000000};
@@ -433,7 +433,7 @@ qrvmc::Result QRVMHost::precompileDepositRoot(qrvmc_message const& _message) noe
 {
 	// Input: DepositData fields concatenated without padding, in SSZ order:
 	//   pubkey(2592) || withdrawal_recipient(64) || amount(8, little-endian) ||
-	//   randao_commitment(32) || signature(4627)
+	//   randao_commitment(64) || signature(4627)
 	// Output: the 32-byte SSZ hash tree root of the DepositData container, as
 	// returned by go-qrl (like sha256). Gas: flat 18000 (go-qrl DepositrootGas).
 	// go-qrl reads each field with getData, which pads input that is too short with zero bytes and
@@ -441,7 +441,7 @@ qrvmc::Result QRVMHost::precompileDepositRoot(qrvmc_message const& _message) noe
 	size_t constexpr pubkeyLength = 2592;
 	size_t constexpr withdrawalRecipientLength = 64;
 	size_t constexpr amountLength = 8;
-	size_t constexpr randaoCommitmentLength = 32;
+	size_t constexpr randaoCommitmentLength = 64;
 	size_t constexpr signatureLength = 4627;
 	size_t constexpr inputLength = pubkeyLength + withdrawalRecipientLength + amountLength + randaoCommitmentLength + signatureLength;
 
@@ -462,12 +462,12 @@ qrvmc::Result QRVMHost::precompileDepositRoot(qrvmc_message const& _message) noe
 	bytes const signature = field(offset, signatureLength);
 
 	// Field roots: fixed-size byte vectors are merkleized over ceil(len / 32)
-	// chunks; uint64 and bytes32 are single chunks.
+	// chunks; uint64 is a single chunk.
 	bytes fieldRoots;
 	fieldRoots += sszMerkleize(pubkey, (pubkeyLength + 31) / 32);
 	fieldRoots += sszMerkleize(withdrawalRecipient, (withdrawalRecipientLength + 31) / 32);
 	fieldRoots += sszMerkleize(amount, 1);
-	fieldRoots += sszMerkleize(randaoCommitment, 1);
+	fieldRoots += sszMerkleize(randaoCommitment, (randaoCommitmentLength + 31) / 32);
 	fieldRoots += sszMerkleize(signature, (signatureLength + 31) / 32);
 
 	// static data so that we do not need a release routine...

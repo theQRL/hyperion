@@ -10,6 +10,6 @@ contract C {
     }
 }
 // ----
-// a() -> FAILURE, hex"df75fb3b", 0x11
+// a() -> FAILURE, hex"137f82bd", 0x11
 // b() -> 0
-// c() -> FAILURE, hex"df75fb3b", 0x11
+// c() -> FAILURE, hex"137f82bd", 0x11

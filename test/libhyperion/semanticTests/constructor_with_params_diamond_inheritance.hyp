@@ -21,9 +21,9 @@ contract D is B, C {
 }
 // ----
 // constructor(): 2, 0 ->
-// gas irOptimized: 151966
+// gas irOptimized: 152666
 // gas legacy: 169603
-// gas legacyOptimized: 144577
+// gas legacyOptimized: 145267
 // i() -> 2
 // j() -> 2
 // k() -> 1

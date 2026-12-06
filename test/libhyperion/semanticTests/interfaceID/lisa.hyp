@@ -40,7 +40,7 @@ contract Lisa is ERC165MappingImplementation, Simpson {
     }
 }
 // ----
-// supportsInterface(bytes4): left(0x01ffc9a0) -> false
-// supportsInterface(bytes4): left(0x01ffc9a7) -> true
-// supportsInterface(bytes4): left(0x73b6b492) -> true
-// supportsInterface(bytes4): left(0x70b6b492) -> false
+// supportsInterface(bytes4): left(0x423fc3b0) -> false
+// supportsInterface(bytes4): left(0x423fc3bb) -> true
+// supportsInterface(bytes4): left(0x17b6c01d) -> true
+// supportsInterface(bytes4): left(0x10b6c01d) -> false

@@ -23,7 +23,7 @@ contract C {
 //   executionCost: 115
 //   totalCost: 134915
 // external:
-//   exp_neg_one(uint512): 3858
+//   exp_neg_one(uint512): 3814
 //   exp_one(uint512): infinite
 //   exp_two(uint512): infinite
 //   exp_zero(uint512): infinite

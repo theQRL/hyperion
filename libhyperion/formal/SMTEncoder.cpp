@@ -1517,7 +1517,15 @@ bool SMTEncoder::visit(MemberAccess const& _memberAccess)
 		functionType->hasDeclaration()
 	)
 	{
-		defineExpr(_memberAccess, functionType->externalIdentifier());
+		// The selector of an event is the whole Keccak-512 hash of its signature (``bytes64``),
+		// the selector of a function or an error is the first four bytes of that hash (``bytes4``).
+		if (functionType->kind() == FunctionType::Kind::Event)
+			defineExpr(
+				_memberAccess,
+				bigint(u512(util::h512::Arith(util::eventSelectorFromSignature(functionType->externalSignature()))))
+			);
+		else
+			defineExpr(_memberAccess, functionType->externalIdentifier());
 		return false;
 	}
 	else if (exprType->category() == Type::Category::Module)

@@ -42,7 +42,7 @@ object "C_81" {
                 let selector := shift_right_480_unsigned(calldataload(0))
                 switch selector
 
-                case 0x30f4b154
+                case 0x9a383b62
                 {
                     // f(uint512,uint512,uint512,uint512)
 
@@ -191,7 +191,7 @@ object "C_81" {
             }
 
             function panic_error_0x11() {
-                mstore(0, shift_left_256(101074220269617373367210927539073975365457991293713318196265604923637492613120))
+                mstore(0, shift_left_256(8819236022763919053713525536535853772513988090892892230405306607382896312320))
                 mstore(4, 0x11)
                 revert(0, 0x44)
             }

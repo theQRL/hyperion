@@ -7,5 +7,5 @@ contract C {
 }
 // ----
 // TestCase1: singleFunction
-// TestCase2: 3d33252c
+// TestCase2: f587944c
 // TestCase3: public

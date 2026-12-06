@@ -95,7 +95,7 @@ BOOST_AUTO_TEST_CASE(string_storage)
 	compileAndRun(sourceCode);
 
 	if (CommonOptions::get().optimize)
-		CHECK_DEPLOY_GAS(0, 96453, qrvmVersion);
+		CHECK_DEPLOY_GAS(0, 96669, qrvmVersion);
 	else
 		CHECK_DEPLOY_GAS(133665, 110969, qrvmVersion);
 

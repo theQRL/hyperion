@@ -18,7 +18,7 @@
 
 #pragma once
 
-#include <libhyputil/Keccak256.h>
+#include <libhyputil/Keccak512.h>
 #include <libhyputil/FixedHash.h>
 
 #include <string>
@@ -26,10 +26,18 @@
 namespace hyperion::util
 {
 
-/// @returns the ABI selector for a given function signature, as a FixedHash h32.
+/// @returns the ABI selector for a given function or error signature, as a FixedHash h32.
+/// It is the first four bytes of the Keccak-512 hash of the signature.
 inline FixedHash<4> selectorFromSignatureH32(std::string const& _signature)
 {
-	return FixedHash<4>(util::keccak256(_signature), FixedHash<4>::AlignLeft);
+	return FixedHash<4>(util::keccak512(_signature), FixedHash<4>::AlignLeft);
+}
+
+/// @returns the hash that identifies an event with the given signature, which is the first topic of
+/// a non-anonymous event. It is the whole Keccak-512 hash of the signature and fills a topic.
+inline h512 eventSelectorFromSignature(std::string const& _signature)
+{
+	return util::keccak512(_signature);
 }
 
 /// @returns the ABI selector for a given function signature, as a 32 bit number.

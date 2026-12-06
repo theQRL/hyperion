@@ -4,19 +4,19 @@ contract C
 		assert(msg.data.length > 0);
 		// Fails since calldata size should be 4
 		assert(msg.data.length > 4);
-		// f's sig is 0x26121ff0
-		assert(msg.data[0] == 0x26);
-		assert(msg.data[1] == 0x12);
-		assert(msg.data[2] == 0x1f);
-		assert(msg.data[3] == 0xf0);
+		// f's sig is 0x683a9e97
+		assert(msg.data[0] == 0x68);
+		assert(msg.data[1] == 0x3a);
+		assert(msg.data[2] == 0x9e);
+		assert(msg.data[3] == 0x97);
 	}
 	function g() public payable {
-		// g's sig is 0xe2179b8e
-		assert(msg.data[0] == 0xe2);
-		assert(msg.data[1] == 0x17);
-		assert(msg.data[2] == 0x9b);
+		// g's sig is 0x906fee7c
+		assert(msg.data[0] == 0x90);
+		assert(msg.data[1] == 0x6f);
+		assert(msg.data[2] == 0xee);
 		// Fails
-		assert(msg.data[3] == 0x8f);
+		assert(msg.data[3] == 0x7d);
 	}
 }
 // ====

@@ -1408,7 +1408,7 @@ BOOST_AUTO_TEST_CASE(generic_call)
 				constructor() payable {}
 				function doSend(address rec) public returns (uint d)
 				{
-					bytes4 signature = bytes4(bytes32(keccak256("recv(uint256)")));
+					bytes4 signature = bytes4(keccak512("recv(uint256)"));
 					rec.call{value: 2}(abi.encodeWithSelector(signature, 23));
 					return receiver(rec).received();
 				}
@@ -1438,7 +1438,7 @@ BOOST_AUTO_TEST_CASE(generic_delegatecall)
 				constructor() payable {}
 				function doSend(address rec) public payable
 				{
-					bytes4 signature = bytes4(bytes32(keccak256("recv(uint256)")));
+					bytes4 signature = bytes4(keccak512("recv(uint256)"));
 					(bool success,) = rec.delegatecall(abi.encodeWithSelector(signature, 23));
 					success;
 				}
@@ -3050,7 +3050,7 @@ BOOST_AUTO_TEST_CASE(revert_with_cause)
 		}
 	)";
 	compileAndRun(sourceCode, 0, "C");
-	bytes const errorSignature = bytes{0x08, 0xc3, 0x79, 0xa0};
+	bytes const errorSignature = util::selectorFromSignatureH32("Error(string)").asBytes();
 	ABI_CHECK(callContractFunction("f()"), encodeArgs(0, 0x80, 0xc4) + errorSignature + encodeArgs(0x40, 7, "test123") + bytes(60, 0));
 	ABI_CHECK(callContractFunction("g()"), encodeArgs(0, 0x80, 0xc4) + errorSignature + encodeArgs(0x40, 44, "test1234567890123456789012345678901234567890") + bytes(60, 0));
 	ABI_CHECK(callContractFunction("h()"), encodeArgs(0, 0x80, 0xc4) + errorSignature + encodeArgs(0x40, 44, "test1234567890123456789012345678901234567890") + bytes(60, 0));
@@ -3121,7 +3121,7 @@ BOOST_AUTO_TEST_CASE(require_with_message)
 		}
 	)";
 	compileAndRun(sourceCode, 0, "C");
-	bytes const errorSignature = bytes{0x08, 0xc3, 0x79, 0xa0};
+	bytes const errorSignature = util::selectorFromSignatureH32("Error(string)").asBytes();
 	ABI_CHECK(callContractFunction("f(uint512)", 8), encodeArgs(1, 0x80, 0));
 	ABI_CHECK(callContractFunction("f(uint512)", 5), encodeArgs(0, 0x80, 0xc4) + errorSignature + encodeArgs(0x40, 6, "failed") + bytes(60, 0));
 	ABI_CHECK(callContractFunction("g()"), encodeArgs(1, 0x80, 0));
@@ -3164,7 +3164,7 @@ BOOST_AUTO_TEST_CASE(bubble_up_error_messages)
 		}
 	)";
 	compileAndRun(sourceCode, 0, "C");
-	bytes const errorSignature = bytes{0x08, 0xc3, 0x79, 0xa0};
+	bytes const errorSignature = util::selectorFromSignatureH32("Error(string)").asBytes();
 	ABI_CHECK(callContractFunction("f()"), encodeArgs(0, 0x80, 0xc4) + errorSignature + encodeArgs(0x40, 7, "message") + bytes(60, 0));
 	ABI_CHECK(callContractFunction("g()"), encodeArgs(0, 0x80, 0xc4) + errorSignature + encodeArgs(0x40, 7, "message") + bytes(60, 0));
 }
@@ -3199,7 +3199,7 @@ BOOST_AUTO_TEST_CASE(bubble_up_error_messages_through_transfer)
 		}
 	)";
 	compileAndRun(sourceCode, 0, "C");
-	bytes const errorSignature = bytes{0x08, 0xc3, 0x79, 0xa0};
+	bytes const errorSignature = util::selectorFromSignatureH32("Error(string)").asBytes();
 	ABI_CHECK(callContractFunction("f()"), encodeArgs(0, 0x80, 0xc4) + errorSignature + encodeArgs(0x40, 7, "message") + bytes(60, 0));
 }
 
@@ -3235,7 +3235,7 @@ BOOST_AUTO_TEST_CASE(bubble_up_error_messages_through_create)
 		}
 	)";
 	compileAndRun(sourceCode, 0, "C");
-	bytes const errorSignature = bytes{0x08, 0xc3, 0x79, 0xa0};
+	bytes const errorSignature = util::selectorFromSignatureH32("Error(string)").asBytes();
 	ABI_CHECK(callContractFunction("f()"), encodeArgs(0, 0x80, 0xc4) + errorSignature + encodeArgs(0x40, 7, "message") + bytes(60, 0));
 }
 
@@ -3347,7 +3347,7 @@ BOOST_AUTO_TEST_CASE(bare_call_return_data)
 					addr = new A();
 				}
 				function f(string memory signature) public returns (bool, bytes memory) {
-					return address(addr).)DELIMITER" + calltype + R"DELIMITER((abi.encodePacked(bytes4(keccak256(bytes(signature)))));
+					return address(addr).)DELIMITER" + calltype + R"DELIMITER((abi.encodePacked(bytes4(keccak512(bytes(signature)))));
 				}
 				function check_bool() external returns (bool) {
 					(bool success, bytes memory data) = f("return_bool()");
@@ -3474,7 +3474,10 @@ BOOST_AUTO_TEST_CASE(abi_encodePacked)
 		ABI_CHECK(callContractFunction("f3()"), encodeArgs(0x40, 5, "\x01" "abc" "\x02"));
 		ABI_CHECK(callContractFunction("f4()"), encodeArgs(0x40, 2 + 26 + 26 + 2, "\x07\x01" "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz" "\x12\x01"));
 		ABI_CHECK(callContractFunction("f_literal()"), encodeArgs(0x40, 5, "\x01" "abc" "\x02"));
-		ABI_CHECK(callContractFunction("f_calldata()"), encodeArgs(0x40, 6, "\x01" "\xa5\xbf\xa1\xee" "\x02"));
+		ABI_CHECK(
+			callContractFunction("f_calldata()"),
+			encodeArgs(0x40, 6, "\x01" + asString(util::selectorFromSignatureH32("f_calldata()").asBytes()) + "\x02")
+		);
 	)
 }
 
@@ -3703,12 +3706,12 @@ BOOST_AUTO_TEST_CASE(abi_encodePackedV2_structs)
 		bytes structEnc = encodeArgs(int(0x12), -7, int(2), int(3), -7, -8);
 		ABI_CHECK(callContractFunction("testStorage()"), encodeArgs());
 		BOOST_REQUIRE_EQUAL(numLogTopics(0), 2);
-		BOOST_CHECK_EQUAL(logTopic(0, 0), h512(util::keccak256(std::string("E((uint8,int16,uint8[2],int16[]))")), h512::AlignLeft));
-		BOOST_CHECK_EQUAL(logTopic(0, 1), h512(util::keccak256(asString(structEnc)), h512::AlignLeft));
+		BOOST_CHECK_EQUAL(logTopic(0, 0), util::eventSelectorFromSignature("E((uint8,int16,uint8[2],int16[]))"));
+		BOOST_CHECK_EQUAL(logTopic(0, 1), util::keccak512(structEnc));
 		ABI_CHECK(callContractFunction("testMemory()"), encodeArgs());
 		BOOST_REQUIRE_EQUAL(numLogTopics(0), 2);
-		BOOST_CHECK_EQUAL(logTopic(0, 0), h512(util::keccak256(std::string("E((uint8,int16,uint8[2],int16[]))")), h512::AlignLeft));
-		BOOST_CHECK_EQUAL(logTopic(0, 1), h512(util::keccak256(asString(structEnc)), h512::AlignLeft));
+		BOOST_CHECK_EQUAL(logTopic(0, 0), util::eventSelectorFromSignature("E((uint8,int16,uint8[2],int16[]))"));
+		BOOST_CHECK_EQUAL(logTopic(0, 1), util::keccak512(structEnc));
 	)
 }
 
@@ -3738,8 +3741,8 @@ BOOST_AUTO_TEST_CASE(abi_encodePackedV2_nestedArray)
 		bytes structEnc = encodeArgs(1, 2, 3, 0, 0, 0, 0, 4);
 		ABI_CHECK(callContractFunction("testNestedArrays()"), encodeArgs());
 		BOOST_REQUIRE_EQUAL(numLogTopics(0), 2);
-		BOOST_CHECK_EQUAL(logTopic(0, 0), h512(util::keccak256(std::string("E((uint8,int16)[2][][3])")), h512::AlignLeft));
-		BOOST_CHECK_EQUAL(logTopic(0, 1), h512(util::keccak256(asString(structEnc)), h512::AlignLeft));
+		BOOST_CHECK_EQUAL(logTopic(0, 0), util::eventSelectorFromSignature("E((uint8,int16)[2][][3])"));
+		BOOST_CHECK_EQUAL(logTopic(0, 1), util::keccak512(structEnc));
 	)
 }
 
@@ -3768,12 +3771,12 @@ BOOST_AUTO_TEST_CASE(abi_encodePackedV2_arrayOfStrings)
 		bytes arrayEncoding = encodeArgs("abc", "0123456789012345678901234567890123456789");
 		ABI_CHECK(callContractFunction("testStorage()"), encodeArgs());
 		BOOST_REQUIRE_EQUAL(numLogTopics(0), 2);
-		BOOST_CHECK_EQUAL(logTopic(0, 0), h512(util::keccak256(std::string("E(string[])")), h512::AlignLeft));
-		BOOST_CHECK_EQUAL(logTopic(0, 1), h512(util::keccak256(asString(arrayEncoding)), h512::AlignLeft));
+		BOOST_CHECK_EQUAL(logTopic(0, 0), util::eventSelectorFromSignature("E(string[])"));
+		BOOST_CHECK_EQUAL(logTopic(0, 1), util::keccak512(arrayEncoding));
 		ABI_CHECK(callContractFunction("testMemory()"), encodeArgs());
 		BOOST_REQUIRE_EQUAL(numLogTopics(0), 2);
-		BOOST_CHECK_EQUAL(logTopic(0, 0), h512(util::keccak256(std::string("E(string[])")), h512::AlignLeft));
-		BOOST_CHECK_EQUAL(logTopic(0, 1), h512(util::keccak256(asString(arrayEncoding)), h512::AlignLeft));
+		BOOST_CHECK_EQUAL(logTopic(0, 0), util::eventSelectorFromSignature("E(string[])"));
+		BOOST_CHECK_EQUAL(logTopic(0, 1), util::keccak512(arrayEncoding));
 	)
 }
 
@@ -3911,7 +3914,7 @@ BOOST_AUTO_TEST_CASE(event_topics_full_width)
 		}
 	)";
 	std::vector<h512> const expectedTopics{
-		h512(util::keccak256(std::string("E(uint256,bytes32,int256)")), h512::AlignLeft),
+		util::eventSelectorFromSignature("E(uint256,bytes32,int256)"),
 		h512(bytes(61, 0) + bytes{0x12, 0x34, 0x56}),
 		h512(fromHex("0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20") + bytes(32, 0)),
 		h512(bytes(63, 0xff) + bytes{0xf9})
@@ -3954,7 +3957,7 @@ BOOST_AUTO_TEST_CASE(event_wrong_abi_name)
 		BOOST_REQUIRE_EQUAL(numLogs(), 1);
 		BOOST_CHECK_EQUAL(logAddress(0), m_contractAddress);
 		BOOST_REQUIRE_EQUAL(numLogTopics(0), 3);
-		BOOST_CHECK_EQUAL(logTopic(0, 0), h512(util::keccak256(std::string("Deposit(address,bytes32,uint512)")), h512::AlignLeft));
+		BOOST_CHECK_EQUAL(logTopic(0, 0), util::eventSelectorFromSignature("Deposit(address,bytes32,uint512)"));
 	)
 }
 

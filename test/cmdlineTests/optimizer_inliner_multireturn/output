@@ -38,7 +38,7 @@ sub_0: assembly {
       jumpi(tag_2, lt(calldatasize, 0x04))
       shr(0x01e0, calldataload(0x00))
       dup1
-      0x26121ff0
+      0x683a9e97
       eq
       tag_3
       jumpi

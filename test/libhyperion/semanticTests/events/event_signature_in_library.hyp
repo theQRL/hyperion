@@ -17,5 +17,5 @@ contract C {
 }
 // ----
 // constructor()
-// ~ emit E((uint8,int16),(uint8,int16)): #0x012893657d8eb2efad4de0a91bcd0e39ad9837745dec3ea923737ea803fc8e3d, 0x00, 0x00
+// ~ emit E((uint8,int16),(uint8,int16)): #0x3021fe035b86907b147d9a0f9dd67ea13561e439072672af02648e263a49e7ed3582a862e578964ae6f6107b9fe20bec8d4a4cc85491f8d152601df5a3c016e4, 0x00, 0x00
 // gas legacy: 150602

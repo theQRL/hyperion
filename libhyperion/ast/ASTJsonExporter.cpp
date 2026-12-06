@@ -33,7 +33,7 @@
 #include <libhyputil/UTF8.h>
 #include <libhyputil/CommonData.h>
 #include <libhyputil/Visitor.h>
-#include <libhyputil/Keccak256.h>
+#include <libhyputil/FunctionSelector.h>
 
 #include <boost/algorithm/string/join.hpp>
 
@@ -564,7 +564,7 @@ bool ASTJsonExporter::visit(EventDefinition const& _node)
 			_attributes.emplace_back(
 				std::make_pair(
 					"eventSelector",
-					toHex(u256(util::h256::Arith(util::keccak256(_node.functionType(true)->externalSignature()))))
+					util::eventSelectorFromSignature(_node.functionType(true)->externalSignature()).hex()
 				));
 
 	setJsonNode(_node, "EventDefinition", std::move(_attributes));

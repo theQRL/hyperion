@@ -30,7 +30,7 @@ contract test {
 // ----
 // check() -> false
 // set() ->
-// gas irOptimized: 134417
-// gas legacy: 135282
-// gas legacyOptimized: 134062
+// gas irOptimized: 134669
+// gas legacy: 135498
+// gas legacyOptimized: 134190
 // check() -> true

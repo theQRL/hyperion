@@ -33,9 +33,9 @@ contract test {
 }
 // ----
 // constructor()
-// gas irOptimized: 407507
+// gas irOptimized: 503537
 // gas legacy: 1212197
-// gas legacyOptimized: 451871
+// gas legacyOptimized: 615426
 // prb_pi() -> 3141592656369545286
 // gas irOptimized: 57478
 // gas legacy: 105559

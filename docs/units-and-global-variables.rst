@@ -73,7 +73,7 @@ Block and Transaction Properties
 - ``block.coinbase`` (``address payable``): current block miner's address
 - ``block.gaslimit`` (``uint256``): current block gaslimit
 - ``block.number`` (``uint256``): current block number
-- ``block.prevrandao`` (``uint256``): random number provided by the beacon chain
+- ``block.prevrandao`` (``uint512``): random number provided by the beacon chain
 - ``block.timestamp`` (``uint256``): current block timestamp as seconds since unix epoch
 - ``gasleft() returns (uint256)``: remaining gas
 - ``msg.data`` (``bytes calldata``): complete calldata
@@ -120,7 +120,7 @@ ABI Encoding and Decoding Functions
 - ``abi.encode(...) returns (bytes memory)``: ABI-encodes the given arguments
 - ``abi.encodePacked(...) returns (bytes memory)``: Performs :ref:`packed encoding <abi_packed_mode>` of the given arguments. Note that packed encoding can be ambiguous!
 - ``abi.encodeWithSelector(bytes4 selector, ...) returns (bytes memory)``: ABI-encodes the given arguments starting from the second and prepends the given four-byte selector
-- ``abi.encodeWithSignature(string memory signature, ...) returns (bytes memory)``: Equivalent to ``abi.encodeWithSelector(bytes4(keccak256(bytes(signature))), ...)``
+- ``abi.encodeWithSignature(string memory signature, ...) returns (bytes memory)``: Equivalent to ``abi.encodeWithSelector(bytes4(keccak512(bytes(signature))), ...)``
 - ``abi.encodeCall(function functionPointer, (...)) returns (bytes memory)``: ABI-encodes a call to ``functionPointer`` with the arguments found in the tuple. Performs a full type-check, ensuring the types match the function signature. Result equals ``abi.encodeWithSelector(functionPointer.selector, (...))``
 
 .. note::
@@ -205,7 +205,7 @@ Earlier releases used ``uint256`` parameters and return values.
     verify a FIPS 204 ML-DSA-87 signature over the 64-byte message representative ``digest``; implemented by the precompiled contract at address ``3``. ``digest`` has to be a ``bytes64`` value, such as the result of ``shake256``: a narrower fixed-size bytes value or a shorter literal is rejected, because the implicit conversion would pad it with zero bytes on the right. Use an explicit ``bytes64(...)`` conversion if that padding is intended. The compiler sends ``digest || publicKey || signature || uint8(context.length) || context``. The signature must be 4627 bytes, the public key 2592 bytes and the context at most 255 bytes. Arguments of other lengths yield ``false`` without calling the precompiled contract. Only exactly 64 bytes of return data holding the value ``1`` map to ``true``. Any other return data maps to ``false``, including the empty data the precompile returns for an invalid signature. If the precompile call fails, for example because it runs out of gas, the call reverts.
 
 ``depositroot(bytes memory pubkey, bytes memory withdrawal_recipient, bytes memory amount, bytes memory randao_commitment, bytes memory sig) returns (bytes32)``
-    compute the SSZ hash tree root of the beacon chain ``DepositData`` container (2592-byte ML-DSA-87 public key, 64-byte withdrawal recipient, 8-byte little-endian amount, 32-byte RANDAO commitment, 4627-byte signature); implemented by the precompiled contract at address ``1``. The compiler does not check the lengths: the precompiled contract reads the fields at fixed offsets of their concatenation, so a field of the wrong length shifts the fields after it, missing bytes read as zero and extra bytes are ignored. Check the lengths first if they come from untrusted input.
+    compute the SSZ hash tree root of the beacon chain ``DepositData`` container (2592-byte ML-DSA-87 public key, 64-byte withdrawal recipient, 8-byte little-endian amount, 64-byte RANDAO commitment, 4627-byte signature); implemented by the precompiled contract at address ``1``. The compiler does not check the lengths: the precompiled contract reads the fields at fixed offsets of their concatenation, so a field of the wrong length shifts the fields after it, missing bytes read as zero and extra bytes are ignored. Check the lengths first if they come from untrusted input.
 
 ``xmssverify(bytes memory message, bytes memory signature, bytes memory extendedPublicKey) returns (bool)``
     verify an XMSS signature produced by a legacy QRL wallet, with the semantics of ``XmssBase::verify`` of `qrllib <https://github.com/theQRL/qrllib>`_: ``extendedPublicKey`` is the 67-byte qrllib extended public key (3-byte QRL descriptor, 32-byte root, 32-byte public seed), ``signature`` the ``2180 + 32 * height`` byte XMSS signature (4-byte index, 32-byte randomness, 67 x 32-byte WOTS+ signature with ``w = 16``, ``height`` x 32-byte authentication path) and ``message`` the signed data, of arbitrary length. SHA2-256, SHAKE-128 and SHAKE-256 keys with tree heights 4 to 30 are supported. Returns ``false`` (instead of reverting) for malformed keys or signatures; implemented by the precompiled contract at address ``7``

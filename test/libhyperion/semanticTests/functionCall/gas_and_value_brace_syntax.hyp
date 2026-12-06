@@ -37,7 +37,7 @@ contract test {
 }
 // ----
 // constructor(), 20 planck ->
-// gas irOptimized: 252005
+// gas irOptimized: 260501
 // gas legacy: 387454
 // gas legacyOptimized: 265279
 // sendAmount(uint256): 5 -> 5

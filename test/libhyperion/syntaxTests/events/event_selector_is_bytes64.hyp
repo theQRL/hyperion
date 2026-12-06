@@ -1,0 +1,15 @@
+contract C {
+    event E();
+
+    function f() external pure returns (bytes32) {
+        return E.selector;
+    }
+    function g() external pure returns (bytes64) {
+        return E.selector;
+    }
+    function h() external pure returns (bytes32) {
+        return bytes32(E.selector);
+    }
+}
+// ----
+// TypeError 6359: (95-105): Return argument type bytes64 is not implicitly convertible to expected type (type of first return variable) bytes32.

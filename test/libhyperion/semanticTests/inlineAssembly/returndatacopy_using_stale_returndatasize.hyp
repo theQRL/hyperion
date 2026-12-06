@@ -17,10 +17,10 @@ contract C {
     // The inline assembly must not have external dependencies, otherwise this test won't cover the legacy pipeline.
     function f() public {
         assembly {
-            mstore(0x00, shl(480, 0xa2c2d666))  // bytes4(keccak256("e1()"))
+            mstore(0x00, shl(480, 0x067ae073))  // bytes4(keccak512("e1()"))
             pop(staticcall(gas(), address(), 0x00, 0x04, 0x00, 0x00))
             let rds := returndatasize()  // rds == 64 (return value of e1())
-            mstore(0x00, shl(480, 0xffae15ba))  // bytes4(keccak256("e()"))
+            mstore(0x00, shl(480, 0x8edb1a6f))  // bytes4(keccak512("e()"))
             pop(staticcall(gas(), address(), 0x00, 0x04, 0x00, 0x00))
             // After e(), returndatasize() == 0, but rds is stale (== 64).
             // The out-of-bounds access reverts.

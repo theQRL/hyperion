@@ -126,7 +126,7 @@
             "src": "15:32:3",
             "text": "Some comment on state var."
           },
-          "functionSelector": "c19d93fb",
+          "functionSelector": "7d3dd4bd",
           "id": 9,
           "mutability": "mutable",
           "name": "state",
@@ -164,7 +164,7 @@
             "src": "69:26:3",
             "text": "Some comment on Evt."
           },
-          "eventSelector": "a69007916fc1145953e5a7032d7c3eab4b8e2f33ec59b0f71e732904eeede3a4",
+          "eventSelector": "e51eb1d2ed8c8019658f26ab0529033576bb71df929b563153bf72ea8812f736a073d078f486c40a2e129bad05fc739b63a6383b0155064805928cf3381f7260",
           "id": 12,
           "name": "Evt",
           "nameLocation": "102:3:3",
@@ -230,7 +230,7 @@
             "src": "162:25:3",
             "text": "Some comment on fn."
           },
-          "functionSelector": "a4a2c40b",
+          "functionSelector": "89e18b07",
           "id": 22,
           "implemented": true,
           "kind": "function",

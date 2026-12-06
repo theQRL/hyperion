@@ -41,9 +41,9 @@ contract c {
 // ----
 // getLengths() -> 0, 0
 // setLengths(uint256,uint256): 48, 49 ->
-// gas irOptimized: 110797
-// gas legacy: 169403
-// gas legacyOptimized: 100269
+// gas irOptimized: 105658
+// gas legacy: 172313
+// gas legacyOptimized: 103358
 // getLengths() -> 48, 49
 // setIDStatic(uint256): 11 ->
 // getID(uint256): 2 -> 11

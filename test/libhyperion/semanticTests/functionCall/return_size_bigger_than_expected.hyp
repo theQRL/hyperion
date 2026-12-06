@@ -28,4 +28,4 @@ contract Test {
 // compileViaYul: also
 // ----
 // test() -> 0
-// gas legacy: 131966
+// gas legacy: 124935

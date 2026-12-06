@@ -1182,9 +1182,10 @@ void IRGeneratorForStatements::endVisit(FunctionCall const& _functionCall)
 		std::vector<std::string> nonIndexedArgs;
 		TypePointers nonIndexedArgTypes;
 		TypePointers nonIndexedParamTypes;
+		// The first topic is the Keccak-512 hash of the event signature, which fills the topic.
 		if (!event.isAnonymous())
-			define(indexedArgs.emplace_back(m_context.newYulVariable(), *TypeProvider::fixedBytes(32))) <<
-				formatNumber(u512(h256::Arith(keccak256(functionType->externalSignature()))) << (VMWordBits - 256)) << "\n";
+			define(indexedArgs.emplace_back(m_context.newYulVariable(), *TypeProvider::fixedBytes(64))) <<
+				formatNumber(u512(h512::Arith(eventSelectorFromSignature(functionType->externalSignature())))) << "\n";
 		for (size_t i = 0; i < event.parameters().size(); ++i)
 		{
 			Expression const& arg = *arguments[i];
@@ -1192,7 +1193,7 @@ void IRGeneratorForStatements::endVisit(FunctionCall const& _functionCall)
 			{
 				std::string value;
 				if (auto const& referenceType = dynamic_cast<ReferenceType const*>(paramTypes[i]))
-					define(indexedArgs.emplace_back(m_context.newYulVariable(), *TypeProvider::fixedBytes(32))) <<
+					define(indexedArgs.emplace_back(m_context.newYulVariable(), *TypeProvider::fixedBytes(64))) <<
 						m_utils.packedHashFunction({arg.annotation().type}, {referenceType}) <<
 						"(" <<
 						IRVariable(arg).commaSeparatedList() <<
@@ -1205,7 +1206,7 @@ void IRGeneratorForStatements::endVisit(FunctionCall const& _functionCall)
 						!functionType->hasBoundFirstArgument(),
 							""
 						);
-						define(indexedArgs.emplace_back(m_context.newYulVariable(), *TypeProvider::fixedBytes(32))) <<
+						define(indexedArgs.emplace_back(m_context.newYulVariable(), *TypeProvider::fixedBytes(64))) <<
 							m_utils.packedHashFunction({arg.annotation().type}, {functionType}) <<
 							"(" <<
 							IRVariable(arg).commaSeparatedList() <<
@@ -1386,17 +1387,18 @@ void IRGeneratorForStatements::endVisit(FunctionCall const& _functionCall)
 				std::string freeMemoryPre = m_context.newYulVariable();
 				appendCode() << "let " << freeMemoryPre << " := " << m_utils.allocateUnboundedFunction() << "()\n";
 				IRVariable array = convert(*arguments[0], *TypeProvider::bytesMemory());
-				IRVariable hashVariable(m_context.newYulVariable(), *TypeProvider::fixedBytes(32));
+				// The selector is the first four bytes of the Keccak-512 hash of the signature. The hash
+				// fills the word, so the conversion to bytes4 below keeps exactly those bytes.
+				IRVariable hashVariable(m_context.newYulVariable(), *TypeProvider::fixedBytes(64));
 
 				std::string dataAreaFunction = m_utils.arrayDataAreaFunction(*TypeProvider::bytesMemory());
 				std::string arrayLengthFunction = m_utils.arrayLengthFunction(*TypeProvider::bytesMemory());
 				define(hashVariable) <<
-					m_utils.shiftLeftFunction(VMWordBits - 256) <<
-					"(keccak256(" <<
+					"keccak512(" <<
 					(dataAreaFunction + "(" + array.commaSeparatedList() + ")") <<
 					", " <<
 					(arrayLengthFunction + "(" + array.commaSeparatedList() +")") <<
-					"))\n";
+					")\n";
 				IRVariable selectorVariable(m_context.newYulVariable(), *TypeProvider::fixedBytes(4));
 				define(selectorVariable, hashVariable);
 				selector = selectorVariable.name();
@@ -1980,9 +1982,9 @@ void IRGeneratorForStatements::endVisit(MemberAccess const& _memberAccess)
 				hypAssert(
 					!(dynamic_cast<EventDefinition const&>(functionType.declaration()).isAnonymous())
 				);
-				// Event signature hash is bytes32, left-align in the VM word.
+				// The event selector is a bytes64, the Keccak-512 hash of the signature.
 				define(IRVariable{_memberAccess}) << formatNumber(
-					u512(h256::Arith(util::keccak256(functionType.externalSignature()))) << (VMWordBits - 256)
+					u512(h512::Arith(util::eventSelectorFromSignature(functionType.externalSignature())))
 				) << "\n";
 			}
 			else

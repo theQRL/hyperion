@@ -738,7 +738,7 @@ We will use a destructuring notation for the AST nodes.
 .. _opcodes:
 
 QRVM Dialect
------------
+------------
 
 The default dialect of Yul currently is the QRVM dialect for the currently selected version of the QRVM.
 The only type available in this dialect
@@ -974,6 +974,10 @@ the ``dup`` and ``swap`` instructions as well as ``jump`` instructions, labels a
   ``keccak256`` returns a hash of 32 bytes in the low 256 bits of the word, with the high
   256 bits zero. A ``bytes32`` value has its bytes in the high 256 bits instead, so assembly that
   assigns such a hash to a ``bytes32`` variable has to shift it: ``shl(256, keccak256(p, n))``.
+
+.. note::
+  ``prevrandao()`` returns the beacon chain's 64-byte randomness value, which fills the
+  512-bit word. Its Hyperion counterpart, ``block.prevrandao``, has type ``uint512``.
 
 .. _yul-transient-storage:
 
@@ -1315,7 +1319,7 @@ available in the :ref:`optimizer docs <optimizer-steps>`.
 .. _sqrctf1yul:
 
 Complete SQRCTF1 Example
-======================
+========================
 
 .. code-block:: yul
 
@@ -1335,28 +1339,28 @@ Complete SQRCTF1 Example
 
                 // Dispatcher
                 switch selector()
-                case 0x70a08231 /* "balanceOf(address)" */ {
+                case 0xc8dde194 /* "balanceOf(address)" */ {
                     returnUint(balanceOf(decodeAsAddress(0)))
                 }
-                case 0x18160ddd /* "totalSupply()" */ {
+                case 0xf3215bfd /* "totalSupply()" */ {
                     returnUint(totalSupply())
                 }
-                case 0xa9059cbb /* "transfer(address,uint256)" */ {
+                case 0xc230b8c8 /* "transfer(address,uint256)" */ {
                     transfer(decodeAsAddress(0), decodeAsUint(1))
                     returnTrue()
                 }
-                case 0x23b872dd /* "transferFrom(address,address,uint256)" */ {
+                case 0xf431c5b5 /* "transferFrom(address,address,uint256)" */ {
                     transferFrom(decodeAsAddress(0), decodeAsAddress(1), decodeAsUint(2))
                     returnTrue()
                 }
-                case 0x095ea7b3 /* "approve(address,uint256)" */ {
+                case 0x3828cc37 /* "approve(address,uint256)" */ {
                     approve(decodeAsAddress(0), decodeAsUint(1))
                     returnTrue()
                 }
-                case 0xdd62ed3e /* "allowance(address,address)" */ {
+                case 0x74a4bd76 /* "allowance(address,address)" */ {
                     returnUint(allowance(decodeAsAddress(0), decodeAsAddress(1)))
                 }
-                case 0x40c10f19 /* "mint(address,uint256)" */ {
+                case 0x546835ea /* "mint(address,uint256)" */ {
                     mint(decodeAsAddress(0), decodeAsUint(1))
                     returnTrue()
                 }
@@ -1421,11 +1425,11 @@ Complete SQRCTF1 Example
 
                 /* -------- events ---------- */
                 function emitTransfer(from, to, amount) {
-                    let signatureHash := 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
+                    let signatureHash := 0x766f17d7f3585df8241b0d988a1e5492239287630b228ad28614ce01de12edef63548eb62ed02d641c68a3a9b53298b3c98bd6e8882544d1c8c90f73955e11f3
                     emitEvent(signatureHash, from, to, amount)
                 }
                 function emitApproval(from, spender, amount) {
-                    let signatureHash := 0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925
+                    let signatureHash := 0xa0ceef1c46d08e5d34bfcac8d96ece6543d15cb4d1d1a30060964bd76e911c16b7470aab91df2b2cdaa76a78f29e8b6e1de645937473516cf633b2be75dbd8fb
                     emitEvent(signatureHash, from, spender, amount)
                 }
                 function emitEvent(signatureHash, indexed1, indexed2, nonIndexed) {

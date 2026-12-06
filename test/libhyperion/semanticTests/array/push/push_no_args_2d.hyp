@@ -27,15 +27,15 @@ contract C {
 // ----
 // l() -> 0
 // f(uint512,uint512): 42, 64 ->
-// gas irOptimized: 112266
-// gas legacy: 108512
-// gas legacyOptimized: 101897
+// gas irOptimized: 114174
+// gas legacy: 109862
+// gas legacyOptimized: 102287
 // l() -> 1
 // ll(uint512): 0 -> 43
 // a(uint512,uint512): 0, 42 -> 64
 // f(uint512,uint512): 84, 128 ->
-// gas irOptimized: 118686
-// gas legacy: 110816
+// gas irOptimized: 122106
+// gas legacy: 113426
 // gas legacyOptimized: 96331
 // l() -> 2
 // ll(uint512): 1 -> 85

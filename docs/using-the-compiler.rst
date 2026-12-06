@@ -111,7 +111,7 @@ If ``hypc`` is called with the option ``--link``, all input files are interprete
 .. index:: ! QRVM version, compile target
 
 Setting the QRVM Version to Target
-*********************************
+**********************************
 
 When you compile your contract code you can specify the Quantum Resistant virtual machine
 version to compile for to avoid particular features or behaviors.
@@ -581,7 +581,7 @@ Output Description
               },
               // The list of function hashes
               "methodIdentifiers": {
-                "delegate(address)": "5c19a95c"
+                "delegate(address)": "e936ec6e"
               },
               // Function gas estimates
               "gasEstimates": {

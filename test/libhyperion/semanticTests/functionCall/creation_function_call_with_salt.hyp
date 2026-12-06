@@ -15,7 +15,7 @@ contract D {
 }
 // ----
 // constructor(): 2 ->
-// gas irOptimized: 192866
-// gas legacy: 234463
-// gas legacyOptimized: 193193
+// gas irOptimized: 190931
+// gas legacy: 234499
+// gas legacyOptimized: 190811
 // f() -> 2

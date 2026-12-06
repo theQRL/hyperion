@@ -4,4 +4,4 @@ contract C {
     }
 }
 // ----
-// f(string,string,string): 0x60, 0x60, 0x60, 2, "ab" -> FAILURE, hex"df75fb3b", 0x41
+// f(string,string,string): 0x60, 0x60, 0x60, 2, "ab" -> FAILURE, hex"137f82bd", 0x41

@@ -65,12 +65,12 @@ sub_0: assembly {
       jumpi(tag_2, lt(calldatasize, 0x04))
       shr(0x01e0, calldataload(0x00))
       dup1
-      0x0dbe671f
+      0x41d9b220
       eq
       tag_3
       jumpi
       dup1
-      0xb8c9d365
+      0x8d67eb78
       eq
       tag_4
       jumpi
@@ -78,11 +78,11 @@ sub_0: assembly {
       0x00
       dup1
       revert
-        /* "optimizer_inliner_dynamic_reference_constructor/input.hyp":154:209  function a() public pure returns (uint) { return f(); } */
+        /* "optimizer_inliner_dynamic_reference_constructor/input.hyp":240:299  function h() public view returns (uint) { return x() + 1; } */
     tag_3:
-        /* "optimizer_inliner_dynamic_reference_constructor/input.hyp":355:356  6 */
-      0x06
-        /* "optimizer_inliner_dynamic_reference_constructor/input.hyp":154:209  function a() public pure returns (uint) { return f(); } */
+      tag_5
+      tag_6
+      jump	// in
     tag_5:
       mload(0x80)
         /* "#utility.yul":160:185   */
@@ -93,39 +93,33 @@ sub_0: assembly {
       0x40
         /* "#utility.yul":133:151   */
       add
-        /* "optimizer_inliner_dynamic_reference_constructor/input.hyp":154:209  function a() public pure returns (uint) { return f(); } */
+        /* "optimizer_inliner_dynamic_reference_constructor/input.hyp":240:299  function h() public view returns (uint) { return x() + 1; } */
       mload(0x80)
       dup1
       swap2
       sub
       swap1
       return
-        /* "optimizer_inliner_dynamic_reference_constructor/input.hyp":240:299  function h() public view returns (uint) { return x() + 1; } */
-    tag_4:
-      tag_5
-      tag_10
-      jump	// in
-        /* "optimizer_inliner_dynamic_reference_constructor/input.hyp":203:206  f() */
-    tag_14:
-        /* "optimizer_inliner_dynamic_reference_constructor/input.hyp":196:206  return f() */
-      swap1
-      pop
         /* "optimizer_inliner_dynamic_reference_constructor/input.hyp":154:209  function a() public pure returns (uint) { return f(); } */
-      swap1
-      jump	// out
+    tag_4:
+        /* "optimizer_inliner_dynamic_reference_constructor/input.hyp":355:356  6 */
+      0x06
+        /* "optimizer_inliner_dynamic_reference_constructor/input.hyp":154:209  function a() public pure returns (uint) { return f(); } */
+      tag_5
         /* "optimizer_inliner_dynamic_reference_constructor/input.hyp":240:299  function h() public view returns (uint) { return x() + 1; } */
-    tag_10:
+      jump
+    tag_6:
         /* "optimizer_inliner_dynamic_reference_constructor/input.hyp":274:278  uint */
       0x00
         /* "optimizer_inliner_dynamic_reference_constructor/input.hyp":289:290  x */
       dup1
       sload
         /* "optimizer_inliner_dynamic_reference_constructor/input.hyp":289:292  x() */
-      tag_16
+      tag_14
       swap1
       0xffffffff
         /* "optimizer_inliner_dynamic_reference_constructor/input.hyp":289:290  x */
-      tag_17
+      tag_15
       0xffffffffffffffff
       dup4
       and
@@ -138,15 +132,22 @@ sub_0: assembly {
       and
       or
       jump	// in
-    tag_16:
+    tag_14:
         /* "optimizer_inliner_dynamic_reference_constructor/input.hyp":289:296  x() + 1 */
-      tag_14
+      tag_16
       swap1
         /* "optimizer_inliner_dynamic_reference_constructor/input.hyp":295:296  1 */
       0x01
         /* "optimizer_inliner_dynamic_reference_constructor/input.hyp":289:296  x() + 1 */
-      tag_19
+      tag_17
       jump	// in
+    tag_16:
+        /* "optimizer_inliner_dynamic_reference_constructor/input.hyp":282:296  return x() + 1 */
+      swap1
+      pop
+        /* "optimizer_inliner_dynamic_reference_constructor/input.hyp":240:299  function h() public view returns (uint) { return x() + 1; } */
+      swap1
+      jump	// out
         /* "optimizer_inliner_dynamic_reference_constructor/input.hyp":304:359  function f() internal pure returns (uint) { return 6; } */
     tag_12:
         /* "optimizer_inliner_dynamic_reference_constructor/input.hyp":355:356  6 */
@@ -154,14 +155,14 @@ sub_0: assembly {
       swap1
         /* "optimizer_inliner_dynamic_reference_constructor/input.hyp":304:359  function f() internal pure returns (uint) { return 6; } */
       jump	// out
-    tag_17:
+    tag_15:
       tag_21
       tag_22
       jump	// in
     tag_21:
       jump	// out
         /* "#utility.yul":196:418   */
-    tag_19:
+    tag_17:
         /* "#utility.yul":261:270   */
       dup1
       dup3
@@ -175,7 +176,7 @@ sub_0: assembly {
       tag_26
       jumpi
         /* "#utility.yul":334:344   */
-      0xdf75fb3b
+      0x137f82bd
         /* "#utility.yul":329:332   */
       0x01e0
         /* "#utility.yul":325:345   */
@@ -207,7 +208,7 @@ sub_0: assembly {
         /* "#utility.yul":423:550   */
     tag_22:
         /* "#utility.yul":484:494   */
-      0xdf75fb3b
+      0x137f82bd
         /* "#utility.yul":479:482   */
       0x01e0
         /* "#utility.yul":475:495   */

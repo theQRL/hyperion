@@ -85,9 +85,9 @@ contract Test {
 }
 // ----
 // test1() -> true
-// gas irOptimized: 152882
-// gas legacy: 156044
-// gas legacyOptimized: 152637
+// gas irOptimized: 151364
+// gas legacy: 156476
+// gas legacyOptimized: 153389
 // test2() -> true
 // test3() -> true
 // test4() -> true

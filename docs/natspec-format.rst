@@ -142,7 +142,7 @@ JSON output, for example the end-user client software, may present this to the e
 
 For example, some client software will render:
 
-.. code:: Hyperion
+.. code:: hyperion
 
    /// @notice This function will multiply `a` by 7
 

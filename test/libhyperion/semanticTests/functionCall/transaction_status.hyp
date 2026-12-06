@@ -6,4 +6,4 @@ contract test {
 // ----
 // f() ->
 // g() -> FAILURE
-// h() -> FAILURE, hex"df75fb3b", 0x01
+// h() -> FAILURE, hex"137f82bd", 0x01

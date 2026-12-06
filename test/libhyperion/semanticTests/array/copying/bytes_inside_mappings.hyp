@@ -5,13 +5,13 @@ contract c {
 }
 // ----
 // set(uint512): 1, 2 -> true
-// gas irOptimized: 110558
-// gas legacy: 111540
-// gas legacyOptimized: 110741
+// gas irOptimized: 110873
+// gas legacy: 111612
+// gas legacyOptimized: 111042
 // set(uint512): 2, 2, 3, 4, 5 -> true
-// gas irOptimized: 177509
-// gas legacy: 178926
-// gas legacyOptimized: 177716
+// gas irOptimized: 178208
+// gas legacy: 178998
+// gas legacyOptimized: 178401
 // storageEmpty -> 0
 // copy(uint512,uint512): 1, 2 -> true
 // storageEmpty -> 0

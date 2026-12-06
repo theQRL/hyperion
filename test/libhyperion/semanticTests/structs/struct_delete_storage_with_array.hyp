@@ -46,6 +46,6 @@ contract C {
 // gas legacy: 116182
 // gas legacyOptimized: 113103
 // g() ->
-// gas irOptimized: 118580
-// gas legacy: 101715
-// gas legacyOptimized: 118172
+// gas irOptimized: 101299
+// gas legacy: 101907
+// gas legacyOptimized: 101181

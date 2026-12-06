@@ -16,7 +16,7 @@ contract C {
 }
 // ----
 // deposit() ->
-// ~ emit E(string,uint512[4]): #0xa7fb06bb999a5eb9aff9e0779953f4e1e4ce58044936c2f51c7fb879b85c08bd, #0xb3f6caf69de88c92c6f475f5933c65e5c9ed98574d177d8f3a69f705d14b6643
-// gas irOptimized: 328856
-// gas legacy: 342348
-// gas legacyOptimized: 362251
+// ~ emit E(string,uint512[4]): #0x13a3819c440c4ef6cfe6b52e51d690b023d9e72fc23a93ab8c456e9909916b5af274bd7c70490f824714dd7b43baa18dcc5f3dd064b601e0a5fc2c8141a09fae, #0x38d0eb499fcceb819432c344e1ef6a3459a19be98a5b361cb230820f5ef3704009fcff966c09727fdd091dac7913a922f19a53ccd641657694f20eae69aad4c6
+// gas irOptimized: 296140
+// gas legacy: 345930
+// gas legacyOptimized: 342369

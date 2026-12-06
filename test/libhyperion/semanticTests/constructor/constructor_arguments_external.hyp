@@ -17,8 +17,8 @@ contract Main {
 }
 // ----
 // constructor(): "abc", true
-// gas irOptimized: 104394
+// gas irOptimized: 105542
 // gas legacy: 150928
-// gas legacyOptimized: 102961
+// gas legacyOptimized: 104099
 // getFlag() -> true
 // getName() -> "abc"

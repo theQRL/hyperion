@@ -1,0 +1,26 @@
+==== Source: a.hyp ====
+import "b.hyp";
+contract C is Base {
+	function maximum() public view {
+		require(randao() == type(uint512).max);
+		assert(false);
+	}
+}
+==== Source: b.hyp ====
+import "c.hyp";
+abstract contract Base {
+	function randao() internal view returns (uint512) {
+		return L.read();
+	}
+}
+==== Source: c.hyp ====
+library L {
+	function read() internal view returns (uint512) {
+		return ((block)).prevrandao;
+	}
+}
+// ====
+// SMTEngine: bmc
+// SMTTargets: assert
+// ----
+// Warning 4661: (a.hyp:115-128): BMC: Assertion violation happens here.

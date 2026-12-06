@@ -86,9 +86,9 @@ contract C {
 // arrayLength() -> 0
 // canaryValue() -> 0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
 // fillArray()
-// gas irOptimized: 284242
-// gas legacy: 332797
-// gas legacyOptimized: 306889
+// gas irOptimized: 284269
+// gas legacy: 336703
+// gas legacyOptimized: 309247
 // arrayLength() -> 192
 // canaryValue() -> 0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
 // getArrayBytes(uint256,uint256): 0, 5 -> 0x40, 5, 0x01020304050000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000

@@ -11,4 +11,6 @@ contract C {
 // compileViaYul: also
 // ----
 // constructor() ->
+// gas legacy: 158637
+// gas legacyOptimized: 102509
 // f() -> 0x0a, 0x0a

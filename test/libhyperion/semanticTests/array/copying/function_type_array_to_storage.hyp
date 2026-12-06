@@ -48,11 +48,11 @@ contract C {
 // QRVMVersion: >=zond
 // ----
 // test() -> 0x40, 0x14, "[a called][b called]"
-// gas irOptimized: 116645
-// gas legacy: 121741
-// gas legacyOptimized: 116975
+// gas irOptimized: 160951
+// gas legacy: 163877
+// gas legacyOptimized: 161415
 // test2() -> 0x40, 0x14, "[b called][a called]"
 // test3() -> 0x40, 0x14, "[b called][a called]"
-// gas irOptimized: 103246
-// gas legacy: 105634
-// gas legacyOptimized: 101669
+// gas irOptimized: 149802
+// gas legacy: 151968
+// gas legacyOptimized: 150479

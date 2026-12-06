@@ -12,13 +12,13 @@ contract C {
 // compileViaYul: also
 // ----
 // pushEmpty(uint256): 128
-// gas irOptimized: 281919
-// gas legacy: 309382
-// gas legacyOptimized: 388804
+// gas irOptimized: 280377
+// gas legacy: 321688
+// gas legacyOptimized: 284191
 // pushEmpty(uint256): 256
-// gas irOptimized: 441715
-// gas legacy: 478266
-// gas legacyOptimized: 671480
+// gas irOptimized: 438637
+// gas legacy: 496716
+// gas legacyOptimized: 458579
 // pushEmpty(uint256): 100000 -> FAILURE # out-of-gas #
 // gas irOptimized: 100000000
 // gas legacy: 100000000

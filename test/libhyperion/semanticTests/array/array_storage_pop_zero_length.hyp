@@ -5,4 +5,4 @@ contract C {
     }
 }
 // ----
-// popEmpty() -> FAILURE, hex"df75fb3b", 0x31
+// popEmpty() -> FAILURE, hex"137f82bd", 0x31
