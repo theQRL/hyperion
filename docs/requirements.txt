@@ -1,11 +1,9 @@
-# Older versions of sphinx-rtd-theme do not work with never docutils but have a bug in the dependency
-# which could result in it being installed anyway and the style (especially bullet points) being broken.
-# See https://github.com/readthedocs/sphinx_rtd_theme/issues/1115
-sphinx_rtd_theme>=0.5.2
+# sphinx-rtd-theme 3.0 is the first version that works with Sphinx 8 and later.
+sphinx_rtd_theme>=3.0
 
 pygments-lexer-solidity>=0.7.0
-# sphinx-a4doc 1.7.0 logs a deprecation warning on every build, which docs.sh treats as an error.
-sphinx-a4doc>=1.6.0, <1.7.0
+# Renders docs/grammar.rst from the ANTLR grammar. It replaces sphinx-a4doc, which is deprecated
+# and does not run on Python 3.13. It needs Python 3.12 and Sphinx 8 or later.
+sphinx-syntax>=1.2.1
 
-# Sphinx 2.1.0 is the oldest version that accepts a lexer class in add_lexer()
-sphinx>=2.1.0, <6.0
+sphinx>=8.0

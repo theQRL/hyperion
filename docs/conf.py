@@ -13,6 +13,7 @@
 # All configuration values have a default; values that are commented out
 # serve to show the default.
 
+import logging
 import sys
 import os
 import re
@@ -27,7 +28,20 @@ ROOT_PATH = os.path.dirname(os.path.realpath(__file__))
 
 sys.path.insert(0, os.path.join(ROOT_PATH, 'ext'))
 
+class KnownSyntaxWarningFilter(logging.Filter):
+    """
+    sphinx-syntax 1.2.1 warns "diagram descriptions can't have custom resolver_data" for the diagrams
+    it generates itself from a grammar file. The diagrams and their links are rendered correctly, and
+    docs.sh treats warnings as errors, so this one warning is dropped. The extension gives its
+    warnings no subtype, so suppress_warnings could only hide all of them, and with them a grammar
+    file that fails to load.
+    """
+    def filter(self, record):
+        return "diagram descriptions can't have custom resolver_data" not in record.getMessage()
+
 def setup(sphinx):
+    logging.getLogger('sphinx.sphinx_syntax').addFilter(KnownSyntaxWarningFilter())
+
     sphinx.add_lexer('hyperion', SolidityLexer)
     sphinx.add_lexer('Yul', YulLexer)
 
@@ -45,13 +59,16 @@ def setup(sphinx):
 # extensions coming with Sphinx (named 'sphinx.ext.*') or your custom
 # ones.
 extensions = [
-    'sphinx_a4doc',
+    'sphinx_syntax',
     'html_extra_template_renderer',
     'remix_code_links',
     'sphinx.ext.imgconverter',
 ]
 
-a4_base_path = os.path.dirname(__file__) + '/grammar'
+# The grammar files of docs/grammar.rst, relative to this directory.
+syntax_base_path = 'grammar'
+# Keep the anchors that sphinx-a4doc generated, so that existing links to grammar rules still work.
+syntax_a4doc_compat_links = True
 
 # Add any paths that contain templates here, relative to this directory.
 templates_path = ['_templates']
@@ -135,7 +152,6 @@ html_theme = 'sphinx_rtd_theme'
 # documentation.
 html_theme_options = {
     'logo_only': True,
-    'display_version': True,
 }
 
 # Add any paths that contain custom themes here, relative to this directory.

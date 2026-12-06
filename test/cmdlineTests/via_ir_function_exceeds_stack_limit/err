@@ -1,0 +1,7 @@
+Error: The function fun_get needs more than 1024 stack slots, which is all the QRVM has. Split the expression or the function, or enable the optimizer.
+memoryguard was present.
+  --> via_ir_function_exceeds_stack_limit/input.hyp:11:2:
+   |
+11 | 	function get(uint x) public pure returns (uint) {
+   | 	^ (Relevant source part starts here and spans across multiple lines).
+

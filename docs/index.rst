@@ -141,6 +141,7 @@ Contents
 
    security-considerations.rst
    bugs.rst
+   040-breaking-changes.rst
 
 .. toctree::
    :maxdepth: 2

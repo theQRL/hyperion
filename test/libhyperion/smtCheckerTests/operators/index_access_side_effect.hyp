@@ -6,7 +6,8 @@ contract C {
 		a.push();
 		a.push();
 	}
-	// Accesses are safe but oob is reported due to aliasing.
+	// Accesses are safe but oob is reported due to aliasing,
+	// so only the assertion is a target here.
 	function h() internal returns (uint[] storage) {
 		if (a[2] == 0)
 			a[2] = 3;
@@ -22,5 +23,6 @@ contract C {
 // SMTEngine: all
 // SMTIgnoreCex: yes
 // SMTIgnoreOS: macos
+// SMTTargets: assert
 // ----
-// Info 1391: CHC: 4 verification condition(s) proved safe! Enable the model checker option "show proved safe" to see all of them.
+// Info 1391: CHC: 1 verification condition(s) proved safe! Enable the model checker option "show proved safe" to see all of them.

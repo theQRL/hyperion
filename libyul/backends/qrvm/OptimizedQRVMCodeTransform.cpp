@@ -23,6 +23,7 @@
 
 #include <libyul/Utilities.h>
 
+#include <libqrvmasm/Assembly.h>
 #include <libqrvmasm/Instruction.h>
 
 #include <libhyputil/Visitor.h>
@@ -90,6 +91,8 @@ void OptimizedQRVMCodeTransform::operator()(CFG::FunctionCall const& _call)
 	// Emit code.
 	{
 		m_assembly.setSourceLocation(originLocationOf(_call));
+		// The jump pushes its destination first.
+		checkStackLimit(originLocationOf(_call), 1);
 		m_assembly.appendJumpTo(
 			getFunctionLabel(_call.function),
 			static_cast<int>(_call.function.get().returns.size() - _call.function.get().arguments.size()) - (_call.canContinue ? 1 : 0),
@@ -237,6 +240,25 @@ void OptimizedQRVMCodeTransform::validateSlot(StackSlot const& _slot, Expression
 	}, _expression);
 }
 
+void OptimizedQRVMCodeTransform::checkStackLimit(langutil::SourceLocation const& _location, size_t _slotsToPush)
+{
+	size_t const stackLimit = qrvmasm::Assembly::StackLimit;
+	size_t const stackSize = m_stack.size() + _slotsToPush;
+	if (stackSize <= stackLimit || !m_stackLimitReported.insert(m_currentFunctionInfo).second)
+		return;
+
+	YulString functionName = m_currentFunctionInfo ? m_currentFunctionInfo->function.name : YulString{};
+	m_stackErrors.emplace_back(StackTooDeepError(
+		functionName,
+		YulString{},
+		static_cast<int>(stackSize - stackLimit),
+		(functionName.empty() ? "The code outside of functions" : "The function " + functionName.str()) +
+		" needs more than " + std::to_string(stackLimit) + " stack slots, which is all the QRVM has. " +
+		"Split the expression or the function, or enable the optimizer."
+	) << langutil::errinfo_sourceLocation(_location));
+	m_assembly.markAsInvalid();
+}
+
 void OptimizedQRVMCodeTransform::createStackLayout(std::shared_ptr<DebugData const> _debugData, Stack _targetStack)
 {
 	static constexpr auto slotVariableName = [](StackSlot const& _slot) {
@@ -250,6 +272,8 @@ void OptimizedQRVMCodeTransform::createStackLayout(std::shared_ptr<DebugData con
 	// ::createStackLayout asserts that it has successfully achieved the target layout.
 	langutil::SourceLocation sourceLocation = _debugData ? _debugData->originLocation : langutil::SourceLocation{};
 	m_assembly.setSourceLocation(sourceLocation);
+	// This is called before every operation and at the end of every block, so no layout is missed.
+	checkStackLimit(sourceLocation);
 	::createStackLayout(
 		m_stack,
 		_targetStack | ranges::to<Stack>,
@@ -283,6 +307,8 @@ void OptimizedQRVMCodeTransform::createStackLayout(std::shared_ptr<DebugData con
 		[&](StackSlot const& _slot)
 		{
 			yulAssert(static_cast<int>(m_stack.size()) == m_assembly.stackHeight(), "");
+			// The stack can be higher in the middle of the shuffling than before and after it.
+			checkStackLimit(sourceLocation, 1);
 
 			// Dup the slot, if already on stack and reachable.
 			if (auto depth = util::findOffset(m_stack | ranges::views::reverse, _slot))
@@ -360,6 +386,7 @@ void OptimizedQRVMCodeTransform::createStackLayout(std::shared_ptr<DebugData con
 		}
 	);
 	yulAssert(m_assembly.stackHeight() == static_cast<int>(m_stack.size()), "");
+	checkStackLimit(sourceLocation);
 }
 
 void OptimizedQRVMCodeTransform::operator()(CFG::BasicBlock const& _block)
@@ -432,7 +459,10 @@ void OptimizedQRVMCodeTransform::operator()(CFG::BasicBlock const& _block)
 
 				// If we already have generated the target block, jump to it, otherwise generate it in place.
 				if (m_generated.count(_jump.target))
+				{
+					checkStackLimit(originLocationOf(_block), 1);
 					m_assembly.appendJumpTo(m_blockLabels[_jump.target]);
+				}
 				else
 					(*this)(*_jump.target);
 			}
@@ -453,6 +483,7 @@ void OptimizedQRVMCodeTransform::operator()(CFG::BasicBlock const& _block)
 			yulAssert(m_stack.back() == _conditionalJump.condition, "");
 
 			// Emit the conditional jump to the non-zero label and update the stored stack.
+			checkStackLimit(originLocationOf(_block), 1);
 			m_assembly.appendJumpToIf(m_blockLabels[_conditionalJump.nonZero]);
 			m_stack.pop_back();
 
@@ -469,7 +500,10 @@ void OptimizedQRVMCodeTransform::operator()(CFG::BasicBlock const& _block)
 
 				// If we have already generated the zero case, jump to it, otherwise generate it in place.
 				if (m_generated.count(_conditionalJump.zero))
+				{
+					checkStackLimit(originLocationOf(_block), 1);
 					m_assembly.appendJumpTo(m_blockLabels[_conditionalJump.zero]);
+				}
 				else
 					(*this)(*_conditionalJump.zero);
 			}

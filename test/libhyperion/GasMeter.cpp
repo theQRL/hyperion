@@ -339,8 +339,12 @@ BOOST_AUTO_TEST_CASE(clz_gas)
 {
 	// CLZ costs 5 gas, whatever the value is.
 	GasMeter meter(std::make_shared<KnownState>(), hyperion::test::CommonOptions::get().qrvmVersion());
-	meter.estimateMax(AssemblyItem{Instruction::CALLVALUE});
-	GasMeter::GasConsumption clzGas = meter.estimateMax(AssemblyItem{Instruction::CLZ});
+	// The state of the meter keeps a pointer to each item it is given, and looks at the CALLVALUE
+	// again when it gets the CLZ: the items have to outlive the meter's use of them.
+	AssemblyItem const callValue{Instruction::CALLVALUE};
+	AssemblyItem const clz{Instruction::CLZ};
+	meter.estimateMax(callValue);
+	GasMeter::GasConsumption clzGas = meter.estimateMax(clz);
 	BOOST_CHECK(!clzGas.isInfinite);
 	BOOST_CHECK_EQUAL(clzGas.value, u256(5));
 

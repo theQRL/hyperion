@@ -266,6 +266,26 @@ jobs:
           python -m pip install --require-hashes --no-build-isolation -r scripts/ci/requirements-tests.txt
           python test/pyscriptTests.py
 
+  # Builds the documentation as docs/docs.sh does, with warnings as errors, from hash-pinned
+  # packages (scripts/ci/requirements-docs.in). sphinx-syntax needs Python 3.12 or later.
+  docs:
+    name: Documentation build
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - name: Install documentation tools
+        run: |
+          python -m pip install --require-hashes -r scripts/ci/requirements-build.txt
+          python -m pip install --require-hashes --no-build-isolation -r scripts/ci/requirements-docs.txt
+      - name: Build documentation
+        run: sphinx-build -nW --keep-going -b html -d docs/_build/doctrees docs docs/_build/html
+
   # The language server tests import PyPI packages, so they test the released Linux binaries here
   # rather than inside the jobs that build them (CIPH-HYPERION-31).
   lsp:
