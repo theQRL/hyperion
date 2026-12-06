@@ -4054,6 +4054,46 @@ BOOST_AUTO_TEST_CASE(strip_reason_strings)
 	)
 }
 
+BOOST_AUTO_TEST_CASE(member_and_index_chain_near_parser_recursion_limit)
+{
+	// A valid chain of 590 member accesses and 590 index accesses, 1180 links: the parser's recursion
+	// limit of 1200 rejects the chain from 593 pairs on. The syntax tests stop at 50 accesses, so
+	// this is what takes a chain of that depth through analysis, code generation and execution,
+	// which recurse over the tree the parser built.
+	auto compileAndCheck = [&](size_t _pairs)
+	{
+		std::string chain;
+		for (size_t i = 0; i < _pairs; ++i)
+			chain += ".s[0]";
+		compileAndRun(
+			"contract C {\n"
+			"	struct S { mapping(uint => S) s; uint a; }\n"
+			"	S st;\n"
+			"	function set(uint v) public { st" + chain + ".a = v; }\n"
+			"	function get() public view returns (uint) { return st" + chain + ".a; }\n"
+			"	function shallow() public view returns (uint) { return st.s[0].a; }\n"
+			"}\n"
+		);
+		ABI_CHECK(callContractFunction("get()"), encodeArgs(0));
+		ABI_CHECK(callContractFunction("set(uint512)", 42), encodeArgs());
+		ABI_CHECK(callContractFunction("get()"), encodeArgs(42));
+		// The end of the chain is a slot of its own.
+		ABI_CHECK(callContractFunction("shallow()"), encodeArgs(0));
+	};
+
+	m_compileViaYul = false;
+	compileAndCheck(590);
+
+	// The IR code generator gives every access two variables. The optimizer removes them. Without
+	// it they stay on the stack until the end of the function, and the stack of the QRVM has
+	// 1024 slots: the whole chain is a compile-time error then (see the command-line test
+	// via_ir_function_exceeds_stack_limit). 500 pairs still fit, and are more than the stack layout
+	// generator could handle when it gave up after 1000 steps, at 498 pairs.
+	m_compileViaYul = true;
+	reset();
+	compileAndCheck(m_optimiserSettings.runYulOptimiser ? 590 : 500);
+}
+
 BOOST_AUTO_TEST_SUITE_END()
 
 } // end namespaces

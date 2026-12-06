@@ -30,6 +30,8 @@
 #include <range/v3/view/reverse.hpp>
 #include <range/v3/view/take.hpp>
 
+#include <string>
+
 namespace hyperion::yul
 {
 
@@ -112,13 +114,22 @@ public:
 	template<typename... Args>
 	static void shuffle(Args&&... args)
 	{
-		bool needsMoreShuffling = true;
 		// The shuffling algorithm should always terminate in polynomial time, but we provide a limit
-		// in case it does not terminate due to a bug.
+		// in case it does not terminate due to a bug. Each iteration performs one stack operation and
+		// a layout needs a number of them that grows with the number of slots (removing n slots
+		// that are no longer used takes n iterations), so the limit grows with the two layouts.
+		size_t const maxIterations = [&]() {
+			ShuffleOperations ops{std::forward<Args>(args)...};
+			return 1000 + 10 * (ops.sourceSize() + ops.targetSize());
+		}();
+		bool needsMoreShuffling = true;
 		size_t iterationCount = 0;
-		while (iterationCount < 1000 && (needsMoreShuffling = shuffleStep(std::forward<Args>(args)...)))
+		while (iterationCount < maxIterations && (needsMoreShuffling = shuffleStep(std::forward<Args>(args)...)))
 			++iterationCount;
-		yulAssert(!needsMoreShuffling, "Could not create stack layout after 1000 iterations.");
+		yulAssert(
+			!needsMoreShuffling,
+			"Could not create stack layout after " + std::to_string(maxIterations) + " iterations."
+		);
 	}
 private:
 	// If dupping an ideal slot causes a slot that will still be required to become unreachable, then dup

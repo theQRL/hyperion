@@ -23,6 +23,7 @@
 
 #include <libyul/Utilities.h>
 
+#include <libqrvmasm/Assembly.h>
 #include <libqrvmasm/Instruction.h>
 
 #include <libhyputil/Visitor.h>
@@ -237,6 +238,24 @@ void OptimizedQRVMCodeTransform::validateSlot(StackSlot const& _slot, Expression
 	}, _expression);
 }
 
+void OptimizedQRVMCodeTransform::checkStackLimit(langutil::SourceLocation const& _location)
+{
+	size_t const stackLimit = qrvmasm::Assembly::StackLimit;
+	if (m_stack.size() <= stackLimit || !m_stackLimitReported.insert(m_currentFunctionInfo).second)
+		return;
+
+	YulString functionName = m_currentFunctionInfo ? m_currentFunctionInfo->function.name : YulString{};
+	m_stackErrors.emplace_back(StackTooDeepError(
+		functionName,
+		YulString{},
+		static_cast<int>(m_stack.size() - stackLimit),
+		(functionName.empty() ? "The code outside of functions" : "The function " + functionName.str()) +
+		" needs more than " + std::to_string(stackLimit) + " stack slots, which is all the QRVM has. " +
+		"Split the expression or the function, or enable the optimizer."
+	) << langutil::errinfo_sourceLocation(_location));
+	m_assembly.markAsInvalid();
+}
+
 void OptimizedQRVMCodeTransform::createStackLayout(std::shared_ptr<DebugData const> _debugData, Stack _targetStack)
 {
 	static constexpr auto slotVariableName = [](StackSlot const& _slot) {
@@ -250,6 +269,8 @@ void OptimizedQRVMCodeTransform::createStackLayout(std::shared_ptr<DebugData con
 	// ::createStackLayout asserts that it has successfully achieved the target layout.
 	langutil::SourceLocation sourceLocation = _debugData ? _debugData->originLocation : langutil::SourceLocation{};
 	m_assembly.setSourceLocation(sourceLocation);
+	// This is called before every operation and at the end of every block, so no layout is missed.
+	checkStackLimit(sourceLocation);
 	::createStackLayout(
 		m_stack,
 		_targetStack | ranges::to<Stack>,
@@ -360,6 +381,7 @@ void OptimizedQRVMCodeTransform::createStackLayout(std::shared_ptr<DebugData con
 		}
 	);
 	yulAssert(m_assembly.stackHeight() == static_cast<int>(m_stack.size()), "");
+	checkStackLimit(sourceLocation);
 }
 
 void OptimizedQRVMCodeTransform::operator()(CFG::BasicBlock const& _block)

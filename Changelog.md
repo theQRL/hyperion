@@ -35,6 +35,11 @@ Compiler Features:
  * SMTChecker: Model `keccak512` as an uninterpreted function of its argument, as `shake256` is.
  * SMTChecker: Model `block.prevrandao` as a 512-bit unsigned integer.
  * SMTChecker: Model the member `selector` of an event as the Keccak-512 hash of the event signature. It was modelled as a four-byte function selector, so an assertion about its value could be reported as violated although it holds.
+ * Type Checker: Warn about a conversion of a `keccak256` hash to `bytes4`, as in `bytes4(keccak256("f(uint256)"))` and `bytes4(bytes32(keccak256(signature)))`. That was the selector of a function before selectors were derived with Keccak-512, and no function has it now. A hash that was first kept in a variable is not reported.
+
+Bugfixes:
+ * Yul IR Code Generation: Fix an internal compiler error ("Could not create stack layout after 1000 iterations") in code generation via IR without the optimizer for a function that keeps a very large number of variables on the stack, such as one with a chain of about 500 member and index accesses. The limit on the steps of stack shuffling grows with the size of the stack now.
+ * Yul IR Code Generation: Report an error for a function that needs more than the 1024 stack slots of the QRVM on its own. Such a function could only fail when it ran.
 
 Build System:
  * Tests: Make the test host's `modexp` precompile follow go-qrl in failing a call whose base, exponent or modulus length exceeds 1024 bytes (EIP-7823) and in charging the gas of EIP-7883, and check it against go-qrl's updated test vectors.
@@ -45,6 +50,12 @@ Build System:
  * Tests: Make the test host and the Yul interpreter key storage and transient storage by all 512 bits of a slot, as go-qrl does, instead of by its low 256 bits. The semantic tests need a QRVM test engine that does so too and that has `KECCAK512`: every test of a contract with a mapping or a dynamic storage array executes the opcode. The comments of the imported QRVMC follow that engine: a storage key is a whole 64-byte value, and block and code hashes are 64-byte Keccak-512 hashes.
  * Tests: Make the test host follow go-qrl in reporting a block hash of 64 bytes and the Keccak-512 hash of the code of an account, and in deriving the address of a `CREATE2` from the Keccak-512 hash of the init code. The Yul interpreter returns a hash of 64 bytes for `extcodehash` too.
  * Tests: Hash a 64-byte RANDAO commitment in the test host's `depositroot` precompile, as go-qrl's precompile does now that the RANDAO hash onion is a SHA-512 chain, and check it against go-qrl's new test vectors. The documentation of `depositroot` gives the 64-byte commitment.
+ * Tests: Give the Yul interpreter a `prevrandao` of 64 bytes, the one of the test host. Its value had 65 bits, so nothing it ran saw the upper half of the word.
+ * Tests: Keep the items of the `clz_gas` test alive while the gas meter refers to them. The address sanitizer run failed on the use of a temporary after its scope.
+ * Tests: Take a chain of 590 member and 590 index accesses, just below the recursion limit of the parser, through analysis, code generation and execution (500 of each via IR without the optimizer, where the stack of the QRVM is the limit).
+ * Tests: Limit seven SMTChecker tests to the targets they are about (`SMTTargets`). Their verdicts on other targets, such as an overflow next to the out-of-bounds access under test, changed whenever a constant in the encoding did, as with the Keccak-512 selectors.
+ * Documentation: Build the documentation with Sphinx 8 or later, on Python 3.12 or later, and render the grammar with `sphinx-syntax` in place of the deprecated `sphinx-a4doc`, which does not run on Python 3.13. The anchors of the grammar rules are kept.
+ * CI: Build the documentation in a job of its own, from hash-pinned packages and with warnings as errors.
 
 ### 0.3.1 (2026-11-13)
 

@@ -1,0 +1,6 @@
+# Python tooling for the docs job: what docs/requirements.txt asks for, hash-pinned. Keep the two
+# files in step. Compiled for Python 3.13, the version the docs job and .readthedocs.yml use.
+sphinx_rtd_theme>=3.0
+pygments-lexer-solidity>=0.7.0
+sphinx-syntax>=1.2.1
+sphinx>=8.0

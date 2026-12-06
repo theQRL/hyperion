@@ -57,6 +57,44 @@ using namespace hyperion::util;
 using namespace hyperion::langutil;
 using namespace hyperion::frontend;
 
+namespace
+{
+
+/// @returns true if @a _expression is a call of ``keccak256``, also inside parentheses and
+/// conversions to fixed-size bytes types, as in ``bytes32(keccak256(...))``.
+bool isKeccak256Hash(Expression const& _expression)
+{
+	Expression const* expression = &_expression;
+	while (true)
+		if (auto const* tuple = dynamic_cast<TupleExpression const*>(expression))
+		{
+			if (tuple->isInlineArray() || tuple->components().size() != 1 || !tuple->components().front())
+				return false;
+			expression = tuple->components().front().get();
+		}
+		else if (auto const* call = dynamic_cast<FunctionCall const*>(expression))
+		{
+			if (!call->annotation().kind.set())
+				return false;
+			if (*call->annotation().kind != FunctionCallKind::TypeConversion)
+			{
+				auto const* functionType = dynamic_cast<FunctionType const*>(call->expression().annotation().type);
+				return functionType && functionType->kind() == FunctionType::Kind::KECCAK256;
+			}
+			if (
+				call->arguments().size() != 1 ||
+				!call->annotation().type ||
+				call->annotation().type->category() != Type::Category::FixedBytes
+			)
+				return false;
+			expression = call->arguments().front().get();
+		}
+		else
+			return false;
+}
+
+}
+
 bool TypeChecker::typeSupportedByPackedEncoding(Type const& _type)
 {
 	if (_type.category() == Type::Category::Struct)
@@ -1931,6 +1969,16 @@ Type const* TypeChecker::typeCheckTypeConversionAndRetrieveReturnType(
 		BoolResult result = argType->isExplicitlyConvertibleTo(*resultType);
 		if (result)
 		{
+			// A selector is the first four bytes of the Keccak-512 hash of a signature. The
+			// expression computes what was the selector with Keccak-256, which no function has.
+			if (*resultType == *TypeProvider::fixedBytes(4) && isKeccak256Hash(*arguments.front()))
+				m_errorReporter.warning(
+					9312_error,
+					_functionCall.location(),
+					"This expression takes the first four bytes of a Keccak-256 hash. "
+					"The selector of a function or an error is the first four bytes of the Keccak-512 hash of its signature. "
+					"If a selector is meant, use \"keccak512\" or the member \"selector\"."
+				);
 			if (auto argArrayType = dynamic_cast<ArrayType const*>(argType))
 			{
 				if (auto resultArrayType = dynamic_cast<ArrayType const*>(resultType))

@@ -1,0 +1,30 @@
+interface I {
+    function g(uint256) external;
+}
+contract C {
+    function selectors(bytes memory signature) public pure returns (bytes4, bytes4, bytes4, bytes4) {
+        // Earlier versions derived a selector with Keccak-256. No function has these selectors.
+        return (
+            bytes4(keccak256("g(uint256)")),
+            bytes4(bytes32(keccak256(signature))),
+            bytes4((keccak256(signature))),
+            bytes4(bytes8(bytes32(keccak256(signature))))
+        );
+    }
+    function noWarning(bytes memory signature) public pure returns (bytes4, bytes4, bytes4, bytes32, bytes8) {
+        bytes32 hash = keccak256(signature);
+        return (
+            bytes4(keccak512("g(uint256)")),
+            I.g.selector,
+            // A hash that was kept in a variable is not reported.
+            bytes4(hash),
+            bytes32(keccak256(signature)),
+            bytes8(keccak256(signature))
+        );
+    }
+}
+// ----
+// Warning 9312: (291-322): This expression takes the first four bytes of a Keccak-256 hash. The selector of a function or an error is the first four bytes of the Keccak-512 hash of its signature. If a selector is meant, use "keccak512" or the member "selector".
+// Warning 9312: (336-373): This expression takes the first four bytes of a Keccak-256 hash. The selector of a function or an error is the first four bytes of the Keccak-512 hash of its signature. If a selector is meant, use "keccak512" or the member "selector".
+// Warning 9312: (387-417): This expression takes the first four bytes of a Keccak-256 hash. The selector of a function or an error is the first four bytes of the Keccak-512 hash of its signature. If a selector is meant, use "keccak512" or the member "selector".
+// Warning 9312: (431-476): This expression takes the first four bytes of a Keccak-256 hash. The selector of a function or an error is the first four bytes of the Keccak-512 hash of its signature. If a selector is meant, use "keccak512" or the member "selector".

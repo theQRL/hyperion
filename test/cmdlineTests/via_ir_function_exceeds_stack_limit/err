@@ -1,0 +1,7 @@
+Error: The function fun_get needs more than 1024 stack slots, which is all the QRVM has. Split the expression or the function, or enable the optimizer.
+memoryguard was present.
+  --> via_ir_function_exceeds_stack_limit/input.hyp:10:10:
+   |
+10 | 		return st.s[0].s[0].s[0].s[0].s[0].s[0].s[0] ...
+   | 		       ^^
+

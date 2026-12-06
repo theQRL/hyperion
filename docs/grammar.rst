@@ -2,12 +2,12 @@
 Language Grammar
 ****************
 
-.. a4:autogrammar:: HyperionParser
-   :only-reachable-from: HyperionParser.sourceUnit
+.. syntax:autogrammar:: HyperionParser.g4
+   :root-rule: HyperionParser.g4 sourceUnit
    :undocumented:
    :cc-to-dash:
 
-.. a4:autogrammar:: HyperionLexer
-   :only-reachable-from: HyperionParser.sourceUnit
+.. syntax:autogrammar:: HyperionLexer.g4
+   :root-rule: HyperionParser.g4 sourceUnit
    :fragments:
    :cc-to-dash:

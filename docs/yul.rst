@@ -1321,6 +1321,12 @@ available in the :ref:`optimizer docs <optimizer-steps>`.
 Complete SQRCTF1 Example
 ========================
 
+The example takes the selector from the first four bytes of the call data, which are the top
+four bytes of a 64-byte word, and an address fills such a word. It keeps balances and allowances
+in mappings, and derives the slot of a value as the Hyperion compiler does: the Keccak-512 hash of
+the key followed by the slot of the mapping, both as 64-byte words, where all 64 bytes of the hash
+are the slot.
+
 .. code-block:: yul
 
     object "Token" {
@@ -1398,14 +1404,12 @@ Complete SQRCTF1 Example
 
                 /* ---------- calldata decoding functions ----------- */
                 function selector() -> s {
-                    s := div(calldataload(0), 0x100000000000000000000000000000000000000000000000000000000)
+                    s := shr(480, calldataload(0))
                 }
 
                 function decodeAsAddress(offset) -> v {
+                    // An address fills the 64-byte word.
                     v := decodeAsUint(offset)
-                    if iszero(iszero(and(v, not(0xffffffffffffffffffffffffffffffffffffffff)))) {
-                        revert(0, 0)
-                    }
                 }
                 function decodeAsUint(offset) -> v {
                     let pos := add(4, mul(offset, 0x40))
@@ -1440,14 +1444,19 @@ Complete SQRCTF1 Example
                 /* -------- storage layout ---------- */
                 function ownerPos() -> p { p := 0 }
                 function totalSupplyPos() -> p { p := 1 }
+                function balancesPos() -> p { p := 2 }
+                function allowancesPos() -> p { p := 3 }
+                // The slot of a mapping value, as Hyperion derives it.
+                function mappingValuePos(key, pos) -> p {
+                    mstore(0, key)
+                    mstore(0x40, pos)
+                    p := keccak512(0, 0x80)
+                }
                 function accountToStorageOffset(account) -> offset {
-                    offset := add(0x1000, account)
+                    offset := mappingValuePos(account, balancesPos())
                 }
                 function allowanceStorageOffset(account, spender) -> offset {
-                    offset := accountToStorageOffset(account)
-                    mstore(0, offset)
-                    mstore(0x40, spender)
-                    offset := keccak256(0, 0x80)
+                    offset := mappingValuePos(spender, mappingValuePos(account, allowancesPos()))
                 }
 
                 /* -------- storage access ---------- */

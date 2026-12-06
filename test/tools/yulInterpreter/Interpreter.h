@@ -96,7 +96,9 @@ struct InterpreterState
 	util::h512 coinbase = util::h512("0x0000000000000000000000000000000077777777");
 	u512 timestamp = 0x88888888;
 	u512 blockNumber = 1024;
-	u512 prevrandao = (u512(1) << 64) + 1;
+	/// go-qrl's prevRandao is 64 bytes, so the value fills the word: SHA-512("prevrandao"), as in
+	/// the test host.
+	u512 prevrandao{"0x1c10e5f40aa5f30044cc79345ec210639b5eeb322f5be3aa98fd9c943dd2423ac4aafb3441fbdf9e778316626b25eec7ec8c47b7838093a9bfb27936cfdbcddf"};
 	u512 gaslimit = 4000000;
 	u512 chainid = 0x01;
 	/// The minimum value of basefee: 7 planck.

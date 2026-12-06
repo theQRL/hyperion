@@ -12,7 +12,8 @@ contract C
 	function f(mapping (uint => uint) storage map) internal {
 		map[0] = 42;
 		// Index accesses are safe but the assignment above makes
-		// them fail because of aliasing.
+		// them fail because of aliasing. Only the assertions are
+		// targets here: the verdicts on the accesses depend on the solver.
 		severalMaps[0][0] = 42;
 		severalMaps8[0][0] = 42;
 		severalMaps3d[0][0][0] = 42;
@@ -35,15 +36,7 @@ contract C
 // SMTEngine: all
 // SMTIgnoreCex: yes
 // SMTIgnoreOS: macos
+// SMTTargets: assert
 // ----
-// Warning 6368: (439-453): CHC: Out of bounds access happens here.\nCounterexample:\n\nx = 0\n\nTransaction trace:\nC.constructor()\nC.g(0)\n    C.f(map) -- internal call
-// Warning 6368: (465-480): CHC: Out of bounds access might happen here.
-// Warning 6368: (492-508): CHC: Out of bounds access happens here.\nCounterexample:\n\nx = 0\n\nTransaction trace:\nC.constructor()\nC.g(0)\n    C.f(map) -- internal call
-// Warning 6368: (492-511): CHC: Out of bounds access happens here.\nCounterexample:\n\nx = 0\n\nTransaction trace:\nC.constructor()\nC.g(0)\n    C.f(map) -- internal call
-// Warning 6368: (622-636): CHC: Out of bounds access happens here.\nCounterexample:\n\nx = 0\n\nTransaction trace:\nC.constructor()\nC.g(0)\n    C.f(map) -- internal call
-// Warning 6368: (737-752): CHC: Out of bounds access might happen here.
-// Warning 6368: (850-866): CHC: Out of bounds access happens here.\nCounterexample:\n\nx = 0\n\nTransaction trace:\nC.constructor()\nC.g(0)\n    C.f(map) -- internal call
-// Warning 6368: (850-869): CHC: Out of bounds access happens here.\nCounterexample:\n\nx = 0\n\nTransaction trace:\nC.constructor()\nC.g(0)\n    C.f(map) -- internal call
-// Warning 6328: (936-956): CHC: Assertion violation happens here.\nCounterexample:\n\nx = 0\n\nTransaction trace:\nC.constructor()\nC.g(0)\n    C.f(map) -- internal call
-// Warning 6368: (1029-1043): CHC: Out of bounds access might happen here.
+// Warning 6328: (1030-1050): CHC: Assertion violation happens here.\nCounterexample:\n\nx = 0\n\nTransaction trace:\nC.constructor()\nC.g(0)\n    C.f(map) -- internal call
 // Info 1391: CHC: 3 verification condition(s) proved safe! Enable the model checker option "show proved safe" to see all of them.

@@ -578,18 +578,8 @@
 
 /* Grammar */
 
-:root[style*=dark] .railroad-diagram {
-  fill: white;
-}
+/* The syntax diagrams are drawn in the colour of the text around them, so they follow the theme. */
 
-:root[style*=dark] .railroad-diagram path {
-  stroke: white;
-}
-
-:root[style*=dark] .railroad-diagram rect {
-  stroke: white;
-}
-
-:root[style*=dark] .a4 .sig-name {
+:root[style*=dark] .syntax .sig-name {
   background-color: transparent !important;
 }
